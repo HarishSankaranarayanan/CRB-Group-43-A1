@@ -1,0 +1,4 @@
+=== Updated chat turn 1 ===
+{"session_id":"0b527a95-339e-45dc-bfc3-a6ef63e425b8","response":"I recorded the inspection location as sector 9 pedestrian path.","state":{"location":"sector 9 pedestrian path","turns":[{"user":"Inspection location: Sector 9 pedestrian path","assistant":"I recorded the inspection location as sector 9 pedestrian path."}]}}
+=== Updated chat turn 2 ===
+{"session_id":"09abd597-fd08-4f0d-8fcb-18e8c441b7ac","response":"I recorded the inspection location as for the follow-up.","state":{"turns":[{"user":"Inspection location: Sector 9 pedestrian path","assistant":"I can help with the remediation queue, inspection status, and reassignment. Please ask for 'highest priorities', 'status summary', or specify an inspection workflow."},{"user":"Use that location for the follow-up","assistant":"I recorded the inspection location as for the follow-up."}],"location":"for the follow-up"}}

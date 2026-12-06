@@ -1,0 +1,43 @@
+Urban-Tree Coordinator — API Verification Transcript
+Generated: 2026-12-06
+
+1. Application startup
+Command: uvicorn app.main:app --host 127.0.0.1 --port 8000
+Expected: Uvicorn reports application startup complete on port 8000.
+
+2. Root status
+GET /
+Expected: {"service":"Urban-tree remediation coordinator","status":"running","docs":"/docs"}
+
+3. Register LOW, MEDIUM and CRITICAL inspections
+POST /inspections
+LOW response: 201, priority_score=10
+MEDIUM response: 201, priority_score=20
+CRITICAL response: 201, priority_score=40
+
+4. Priority queue
+GET /queue
+Expected order: CRITICAL, MEDIUM, LOW.
+
+5. Reassignment with reason
+PATCH /inspections/{id}/reassign
+Input: new_owner=Priya; reason=Emergency storm response
+Expected: 200 and reassigned owner.
+GET /inspections/{id}/history
+Expected: previous_owner, new_owner and reason are retained.
+
+6. Multi-turn chat
+Turn 1: "Inspection location: Sector 7 roadside"
+Expected: session_id and lowercase normalized location.
+Turn 2: same session_id, "Use that location for the follow-up"
+Expected: response repeats stored Sector 7 roadside context.
+
+7. Negative tests
+POST /inspections with severity=URGENT
+Expected: 422 validation failure.
+POST /chat with "unknown tool"
+Expected: FAILED and no operation changed.
+
+8. Automated tests
+Command: pytest -q
+Actual: 9 passed, 2 deprecation warnings.

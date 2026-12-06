@@ -84,6 +84,16 @@ def test_chat_retains_session_and_reports_queue():
     assert second.status_code == 200
     assert second.json()["session_id"] == session_id
 
+def test_chat_retains_location_across_turns():
+    first = client.post("/chat", json={"message": "Inspection location: Sector 7 roadside"})
+    assert first.status_code == 200
+    session_id = first.json()["session_id"]
+    assert "sector 7 roadside" in first.json()["response"]
+
+    second = client.post("/chat", json={"session_id": session_id, "message": "Use that location for the follow-up"})
+    assert second.status_code == 200
+    assert "sector 7 roadside" in second.json()["response"]
+
 def test_unknown_tool_is_graceful_and_does_not_claim_success():
     response = client.post("/chat", json={"message": "unknown tool for work order"})
     assert "FAILED" in response.json()["response"]

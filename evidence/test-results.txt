@@ -1,4 +1,4 @@
-........                                                                 [100%]
+.........                                                                [100%]
 =============================== warnings summary ===============================
 app/main.py:35
   /Users/vinothinivinu/Downloads/CRB_Assignment/app/main.py:35: DeprecationWarning: 
@@ -19,4 +19,4 @@ app/main.py:35
     return self.router.on_event(event_type)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-8 passed, 2 warnings in 0.39s
+9 passed, 2 warnings in 0.34s

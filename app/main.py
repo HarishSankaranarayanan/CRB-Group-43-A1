@@ -150,7 +150,16 @@ def chat(payload: ChatRequest):
         row = conn.execute("SELECT context_json FROM conversation_sessions WHERE id=?", (session_id,)).fetchone()
         context = json.loads(row["context_json"]) if row else {}
 
-        if any(word in text for word in ("highest", "priority", "urgent", "queue") if word):
+        if "location" in context and any(word in text for word in ("that", "it", "same")):
+            answer = f"I will continue using location {context['location']} for this request."
+        elif "location" in text:
+            location_text = text.split("location", 1)[1].strip(" :,-")
+            if location_text:
+                context["location"] = location_text
+                answer = f"I recorded the inspection location as {location_text}."
+            else:
+                answer = "Please specify the inspection location."
+        elif any(word in text for word in ("highest", "priority", "urgent", "queue")):
             items = conn.execute("""
                 SELECT tree_id, location, severity, assigned_to FROM inspections
                 WHERE status NOT IN ('COMPLETED','CANCELLED')
@@ -161,8 +170,6 @@ def chat(payload: ChatRequest):
                 answer = "Top remediation priorities:\n" + "\n".join(lines)
             else:
                 answer = "There are no active inspections in the remediation queue."
-        elif "location" in context and any(word in text for word in ("that", "it", "same")):
-            answer = f"I will continue using location {context['location']} for this request."
         elif "status" in text or "completed" in text:
             rows = conn.execute("SELECT status, COUNT(*) AS count FROM inspections GROUP BY status ORDER BY status").fetchall()
             answer = "Inspection status summary: " + ", ".join(f"{r['status']}={r['count']}" for r in rows)
