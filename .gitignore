@@ -2,7 +2,7 @@ __pycache__/
 *.py[cod]
 .pytest_cache/
 .venv/
-urban_trees.db
-*.log
 .env
+*.db
+*.log
 .DS_Store
