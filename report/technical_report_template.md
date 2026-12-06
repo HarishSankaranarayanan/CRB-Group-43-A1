@@ -3,10 +3,10 @@
 # Assignment 1 — Phase I: Core Implementation
 
 ## Cover and team identification
-Coordinator: [Name, registration number]
-Member 2: [Name, registration number]
-Member 3: [Name, registration number]
-Member 4: [Name, registration number]
+Coordinator: SHANMUGASUNDARAM M. — 2025aa05346@wilp.bits-pilani.ac.in
+Member 2: NAVEEN KAVIRAJ A. — 2025aa05031@wilp.bits-pilani.ac.in
+Member 3: S HARISH SANKARANARAYANAN — 2025aa05227@wilp.bits-pilani.ac.in
+Member 4: VINOTHINI A. — 2025ab05176@wilp.bits-pilani.ac.in
 
 ## Abstract
 [Replace with a concise summary of problem, implementation, tests and Phase II plan]
