@@ -1,0 +1,9 @@
+# Streamlit settings for ui/streamlit_app.py (read when you run streamlit from the repo root).
+[theme]
+primaryColor = "#2e7d32"
+
+[client]
+toolbarMode = "minimal"   # hides the Deploy button during the demo
+
+[browser]
+gatherUsageStats = false
