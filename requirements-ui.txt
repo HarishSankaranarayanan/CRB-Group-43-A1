@@ -1,0 +1,4 @@
+# Optional chat UI (ui/streamlit_app.py). The API itself only needs requirements.txt.
+-r requirements.txt
+streamlit>=1.50,<2
+requests>=2.31,<3

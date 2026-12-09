@@ -52,3 +52,31 @@ Context block and the Phase 3 interface table were pasted first.
   a bad severity or exposure saves nothing.
 - **Status text is normalised.** "in progress" and "in-progress" become IN_PROGRESS.
 - **Blank values count as missing**, and `args=None` is treated as `{}`.
+
+## Phase 5: API, wiring and chat UI
+Prompts 5.1, 5.2 and 5.3 as written in the plan, plus one prompt of my own:
+"Add a Streamlit chat UI that talks to the API over HTTP only, shows a status
+badge per reply and the live priority queue."
+
+Decisions taken during review:
+
+1. **Request fields are Optional in the Pydantic models.** A missing field then
+   reaches run_tool, which answers `missing_args` (HTTP 422) in our own
+   {"status", "message", "data"} shape with "Nothing was changed.", instead
+   of FastAPI's generic validation error.
+2. **One mapping helper, `to_response`,** turns every ToolResult into HTTP:
+   SUCCESS, SIMULATED and PENDING_APPROVAL give 200 (201 for a new
+   inspection); FAILED gives 404, 409, 422 or 500 depending on `data["error"]`.
+3. **Old draft removed.** Only the old `app/main.py` and `tests/test_api.py`
+   imported `app/database.py`; both were rewritten, then it was deleted.
+4. **Prompt 5.3's curl script became `scripts/demo_api.py` (httpx).** curl JSON
+   quoting differs between PowerShell and Linux; the Python script runs the
+   same walk-through on Windows and on Prayogshala.
+5. **Streamlit, not Chainlit:** installing Chainlit would have upgraded our
+   pinned FastAPI (0.115 to 0.166) and uvicorn. The UI is a separate client
+   with its own `requirements-ui.txt`, so the API install stays small.
+6. **Integration issues found while testing the UI** (reported to owners):
+   seed ids `SEED-001` are not recognised by the chat NLU (it reads only
+   `T-<number>`), and a message whose tree id it cannot read silently reuses
+   the previous tree; answering a clarifying question with a bare value
+   ("Lake View Road") does not fill the slot.
