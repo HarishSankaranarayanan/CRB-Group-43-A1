@@ -203,7 +203,7 @@ def _create_work_order(args: dict) -> ToolResult:
             inspection["id"], ExecutionStatus.PENDING_APPROVAL.value, note)
         message = (
             f"Work order for tree {tree_id} is waiting for supervisor approval "
-            "because the finding is CRITICAL. Nothing has been sent yet."
+            "because the finding is CRITICAL. No crew has been notified yet."
         )
         status = ExecutionStatus.PENDING_APPROVAL
     else:
