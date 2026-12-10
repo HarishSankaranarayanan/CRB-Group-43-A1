@@ -66,18 +66,17 @@ def create_inspection(tree_id: str, location: str, species: str, finding: str,
         raise
 
 
-def get_inspection(inspection_id: int) -> dict:
+def get_inspection(inspection_id: int) -> Optional[dict]:
     """Fetch one inspection by id.
 
-    Returns: the inspection dict. Raises: NotFound if it does not exist.
+    Returns: the inspection dict, or None if it does not exist (as the fixed
+    interface table says). Raises: nothing.
     """
     with connect() as connection:
         row = connection.execute(
             "SELECT * FROM inspections WHERE id = ?", (inspection_id,)
         ).fetchone()
-    if row is None:
-        raise NotFound(f"Inspection {inspection_id} was not found.")
-    return dict(row)
+    return dict(row) if row is not None else None
 
 
 def get_active_inspection(tree_id: str) -> Optional[dict]:
