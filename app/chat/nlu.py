@@ -3,6 +3,9 @@
 import re
 
 
+_RESET = r"\b(never\s*mind|forget\s+(?:it|that)|start\s+over)\b|^\s*stop\s*$"
+_HELP = r"^\s*(hi|hello|hey|help|what\s+can\s+you\s+do)\b"
+
 _CLEAR_INTENTS = (
     ("create_work_order", (r"\bwork\s+order\b",)),
     ("show_history", (r"\bhistory\b", r"\bwho\s+handled\b", r"\bwhy\s+did\s+it\s+move\b")),
@@ -16,6 +19,10 @@ _CLEAR_INTENTS = (
 def detect_intent(text: str, state: dict) -> str:
     """Return one supported intent name, or ``answer_slot`` for a pending detail."""
     lowered = text.lower()
+    if re.search(_RESET, lowered):
+        return "reset"
+    if re.search(_HELP, lowered):
+        return "help"
     for intent, patterns in _CLEAR_INTENTS:
         if any(re.search(pattern, lowered) for pattern in patterns):
             return intent
