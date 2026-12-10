@@ -140,3 +140,12 @@ def test_queue_real_repository(db):
     queue = priority.get_queue()
     assert [i["tree_id"] for i in queue] == ["T-002", "T-001"]
     assert queue[0]["priority_score"] == 50
+
+
+def test_queue_items_have_rank_and_days_open(fake_rows):
+    fake_rows += [
+        _row(1, "LOW", created_at="2026-12-04 12:00:00"),      # 6 days before FIXED_NOW
+        _row(2, "CRITICAL", created_at="2026-12-10 12:00:00"),
+    ]
+    queue = priority.get_queue()
+    assert [(i["id"], i["rank"], i["days_open"]) for i in queue] == [(2, 1, 0), (1, 2, 6)]
