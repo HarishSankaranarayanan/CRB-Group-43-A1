@@ -14,6 +14,8 @@ from datetime import datetime
 import requests
 import streamlit as st
 
+from quick_actions import next_demo_tree_id
+
 API_URL = os.environ.get("API_URL", "http://127.0.0.1:8000")
 START_HINT = "uvicorn app.main:app --host 127.0.0.1 --port 8000"
 
@@ -30,11 +32,10 @@ OUTCOMES = {
 
 SEVERITY_ICON = {"CRITICAL": "🔴", "HIGH": "🟠", "MEDIUM": "🟡", "LOW": "🟢"}
 
-# Quick actions: (button label, message sent). Phrasings the NLU understands;
-# tree ids must look like T-014.
+# Quick actions: (button label, message sent). The first action inserts its
+# tree id when clicked; the other phrasings are sent unchanged.
 QUICK_ACTIONS = [
-    ("Log a CRITICAL tree", "Log CRITICAL inspection for T-014 in Sector 7 near the school, "
-                            "finding: cracked branch over the footpath"),
+    ("Log a CRITICAL tree", None),
     ("Show the queue", "Show the priority queue"),
     ("Reassign T-014", "Reassign T-014 to Priya because Arun moved to storm duty"),
     ("Mark it in progress", "Mark it in progress"),
@@ -77,9 +78,32 @@ def send(message: str):
     })
 
 
-def queue_click(message: str):
+def queue_click(message: str | None, index: int):
     """Button callback: runs BEFORE the page redraws, so the reply shows at once."""
+    tree_id = None
+    if index == 0:
+        data, error = api("GET", "/queue", params={"limit": 10000})
+        if error or data.get("status") != "SUCCESS":
+            now = datetime.now().strftime("%H:%M")
+            st.session_state.history.append({
+                "role": "assistant",
+                "text": error or data.get("message", "Could not read the active tree queue."),
+                "status": "FAILED",
+                "time": now,
+            })
+            return
+        active_ids = [item["tree_id"] for item in data.get("data", {}).get("items", [])]
+        tree_id = next_demo_tree_id(
+            active_ids,
+            st.session_state.get("next_quick_tree_number", 14),
+        )
+        message = (
+            f"Log CRITICAL inspection for {tree_id} in Sector 7 near the school, "
+            "finding: cracked branch over the footpath"
+        )
     send(message)
+    if tree_id and st.session_state.history[-1].get("status") == "SUCCESS":
+        st.session_state.next_quick_tree_number = int(tree_id[2:]) + 1
 
 
 # ---------- page pieces ----------
@@ -118,8 +142,9 @@ def show_quick_actions():
     columns = st.columns(3)
     for index, (label, message) in enumerate(QUICK_ACTIONS):
         columns[index % 3].button(
-            label, key=f"qa{index}", on_click=queue_click, args=(message,),
-            help=message, width="stretch")
+            label, key=f"qa{index}", on_click=queue_click, args=(message, index),
+            help=message or "Log a CRITICAL inspection with the next demo tree ID",
+            width="stretch")
 
 
 def show_queue():
