@@ -167,9 +167,10 @@ def test_unexpected_exception_becomes_internal_and_is_logged(fake, monkeypatch, 
     assert "secret stack detail" in caplog.text    # but logged for developers
 
 
-def test_tools_table_has_the_six_interface_tools():
+def test_tools_table_has_the_six_interface_tools_plus_two_lookups():
     assert set(TOOLS) == {"create_inspection", "get_queue", "reassign_inspection",
-                          "update_status", "get_history", "create_work_order"}
+                          "update_status", "get_history", "create_work_order",
+                          "get_overview", "get_tree"}
 
 
 # ------------------------------------------------------ 3.1 create / queue

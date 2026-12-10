@@ -16,6 +16,8 @@ _INTENT_TO_TOOL = {
     "update_status": "update_status",
     "show_history": "get_history",
     "create_work_order": "create_work_order",
+    "overview": "get_overview",
+    "tree_info": "get_tree",
 }
 
 _REQUIRED_SLOTS = {
@@ -24,20 +26,34 @@ _REQUIRED_SLOTS = {
     "update_status": ("tree_id", "status"),
     "show_history": ("tree_id",),
     "create_work_order": ("tree_id",),
+    "tree_info": ("tree_id",),
 }
 
 _FREE_TEXT_SLOTS = ("location", "finding", "new_owner", "reason")
 
 HELP_TEXT = (
-    "I coordinate tree inspections. You can say, for example:\n"
-    "- Log CRITICAL inspection for T-014 in Sector 7, finding: cracked branch\n"
+    "I coordinate tree inspections, to help a city decide which damaged tree to fix "
+    "first. Every tree has an id like T-001. You can ask, for example:\n"
+    "- How many trees are there? / Which trees are critical?\n"
+    "- Tell me about T-001\n"
     "- Show the priority queue\n"
+    "- Log CRITICAL inspection for T-014 in Sector 7, finding: cracked branch\n"
     "- Reassign T-014 to Priya because Arun moved to storm duty\n"
     "- Mark it in progress / completed\n"
     "- Show history for that\n"
     "- Create a work order for that\n"
-    "Say 'never mind' to drop a half-finished request."
+    "'it' and 'that' mean the last tree you named. Say 'never mind' to drop a "
+    "half-finished request."
 )
+
+_ACTION_WORDS = {
+    "log_inspection": "log the inspection",
+    "reassign": "reassign it",
+    "update_status": "change its status",
+    "show_history": "show its history",
+    "create_work_order": "request the work order",
+    "tree_info": "look it up",
+}
 
 
 def _empty_state() -> dict:
@@ -111,6 +127,17 @@ def handle_message(session_id: str, text: str) -> dict:
             slots[asked] = text.strip()
         if intent == "reassign" and asked == "reason" and not slots.get("reason"):
             slots["reason"] = text.strip()
+        if asked and not slots.get(asked) and asked not in _FREE_TEXT_SLOTS:
+            # The answer did not fill the question: say what we wait for, keep it pending.
+            wanted = {"tree_id": "a tree id such as T-001",
+                      "severity": "a severity: CRITICAL, HIGH, MEDIUM or LOW",
+                      "status": "a status: IN_PROGRESS, COMPLETED or CANCELLED"}.get(asked, asked)
+            reply = (f"I still need {wanted} to {_ACTION_WORDS.get(intent, 'continue')}. "
+                     "Give it, or say 'never mind' to cancel; type 'help' to see what I can do.")
+            state["intent"], state["slots"] = intent, slots
+            state["last_result"] = "clarification"
+            save_session(session_id, state)
+            return {"session_id": session_id, "reply": reply, "state": state}
     else:
         slots = extract_slots(text)
 
@@ -122,8 +149,10 @@ def handle_message(session_id: str, text: str) -> dict:
 
     if intent == "fallback":
         reply = (
-            "Could not do that: I can log inspections, show the queue, reassign, "
-            "update status, show history and create work orders. Nothing was changed."
+            "Could not do that: I did not understand. I can answer \"how many trees are "
+            "there?\" or \"tell me about T-001\", log inspections, show the queue, reassign, "
+            "update status, show history and create work orders. Type 'help' for examples. "
+            "Nothing was changed."
         )
         state["intent"] = None
         state["slots"] = {}

@@ -21,7 +21,7 @@ START_HINT = "uvicorn app.main:app --host 127.0.0.1 --port 8000"
 
 # How each chat outcome is shown: colour, label, and a short hint under it.
 OUTCOMES = {
-    "SUCCESS": ("green", "SUCCESS", "Done and saved."),
+    "SUCCESS": ("green", "SUCCESS", "Done."),
     "SIMULATED": ("blue", "SIMULATED", "Recorded only; no real system was contacted."),
     "PENDING_APPROVAL": ("orange", "PENDING APPROVAL", "Waiting for a supervisor; nothing was dispatched."),
     "FAILED": ("red", "FAILED", ""),   # the message itself already says "Nothing was changed."
@@ -36,6 +36,13 @@ SEVERITY_ICON = {"CRITICAL": "🔴", "HIGH": "🟠", "MEDIUM": "🟡", "LOW": "�
 
 # Quick actions: (button label, message sent). The first action inserts its
 # tree id when clicked; the other phrasings are sent unchanged.
+# "Ask" buttons only read; {top} becomes the tree at the top of the queue.
+ASK_ACTIONS = [
+    ("How many trees?", "How many trees are there?"),
+    ("Which are critical?", "Which trees are critical?"),
+    ("About {top}", "Tell me about {top}"),
+]
+
 QUICK_ACTIONS = [
     ("Log CRITICAL {tree}", "Log CRITICAL inspection for {tree} in Sector 7 near the "
                                      "school, finding: cracked branch over the footpath"),
@@ -110,13 +117,21 @@ def show_outcome(status):
 
 
 def show_chat():
-    """Conversation, or a welcome card with quick actions when it is empty."""
+    """Conversation, or a welcome card that explains the app when it is empty."""
     if not st.session_state.history:
         with st.container(border=True):
+            st.markdown("#### 👋 New here? Start with a question")
             st.markdown(
-                "**Hi! I coordinate tree inspections.** Tell me what you found, and I "
-                "will score it, rank it in the queue and keep the reason whenever work "
-                "is reassigned. Try a quick action or type your own message.")
+                "City inspectors find damaged trees every day. This assistant keeps them "
+                "in one **priority queue**, so crews fix the most dangerous tree first, "
+                "and it records **why** work moves from one crew to another. Every tree "
+                "has an id like **T-001**.")
+            a, b, c = st.columns(3)
+            a.markdown("**1 · Ask**  \nHow many trees are there? What about T-001?")
+            b.markdown("**2 · Act**  \nLog a finding, assign it with a reason, mark progress.")
+            c.markdown("**3 · Check**  \nThe queue on the right shows what to fix first, and why.")
+            st.caption("Each reply gets a coloured label that says what really happened. "
+                       "The guide in the left sidebar explains the labels and the score.")
         return
     # A fixed-height box scrolls on its own, so the quick actions below stay in
     # view however long the conversation gets.
@@ -130,13 +145,26 @@ def show_chat():
             st.caption(turn["time"])
 
 
+def show_ask_actions():
+    """Read-only starter questions: safe for a first-time user to click."""
+    data, error = api("GET", "/queue", params={"limit": 1})
+    items = [] if error else data.get("data", {}).get("items", [])
+    top = items[0]["tree_id"] if items else "T-001"
+    st.caption("Ask (read only, changes nothing)")
+    columns = st.columns(3)
+    for index, (label, message) in enumerate(ASK_ACTIONS):
+        message = message.format(top=top)
+        columns[index].button(label.format(top=top), key=f"ask{index}", on_click=queue_click,
+                              args=(message,), help=message, width="stretch")
+
+
 def show_quick_actions():
     """A row of buttons that send common messages (they wrap on small screens).
 
     The Log button shows the tree id it will use. The other buttons say
     "it"/"that", so they act on the tree just logged or last mentioned.
     """
-    st.caption("Quick actions")
+    st.caption("Act (changes data)")
     tree = demo_tree_id()
     columns = st.columns(3)
     for index, (label, message) in enumerate(QUICK_ACTIONS):
@@ -216,16 +244,35 @@ def show_sidebar():
             st.session_state.history = []
             st.session_state.session_id = None
         st.caption(f"Session: `{(st.session_state.session_id or 'new')[:8]}`")
-        with st.expander("What can I ask?"):
+        with st.expander("📖 How it works", expanded=not st.session_state.history):
             st.markdown(
-                "- **Log** an inspection: tree id (T-014), place (\"in …\"), "
-                "severity, finding\n"
-                "- **Show** the priority queue\n"
-                "- **Reassign** a tree to someone, with a reason (\"because …\")\n"
-                "- **Mark** it in progress, completed or cancelled\n"
-                "- **History** of a tree\n"
-                "- **Work order** for a tree\n\n"
-                "Say \"it\" or \"that\" to mean the last tree you mentioned.")
+                "**What it is for.** Decide which damaged tree to fix first, see why, and "
+                "never lose the reason when work moves between crews.\n\n"
+                "**What you can type**\n"
+                "- *How many trees are there?* · *Which trees are critical?*\n"
+                "- *Tell me about T-001*\n"
+                "- *Log CRITICAL inspection for T-014 in Sector 7, finding: cracked branch*\n"
+                "- *Reassign T-014 to Priya because Arun moved to storm duty*\n"
+                "- *Mark it in progress* · *Show history for that* · *Create a work order for that*\n\n"
+                "\"it\" and \"that\" mean the last tree you named. If the bot asks a "
+                "question, answer it in a few words, or say **never mind**. Type **help** any time.")
+        with st.expander("🏷️ What the labels mean"):
+            st.markdown(
+                ":green-badge[SUCCESS] done (an answer, or a change that was saved)  \n"
+                ":blue-badge[SIMULATED] recorded only; no real system contacted  \n"
+                ":orange-badge[PENDING APPROVAL] waits for a supervisor  \n"
+                ":red-badge[FAILED] refused; nothing was changed  \n"
+                ":violet-badge[NEEDS A DETAIL] the bot asked you a question")
+        with st.expander("🧮 How the score works"):
+            st.markdown(
+                "**Score = severity + public exposure + aging**\n\n"
+                "- Severity: CRITICAL 40 · HIGH 30 · MEDIUM 20 · LOW 10\n"
+                "- Exposure: HIGH 10 · MEDIUM 5 · LOW 0 (\"road\", \"school\", "
+                "\"footpath\" mean HIGH)\n"
+                "- Aging: 1 point per 2 days open, at most 10\n\n"
+                "Ties: older first, then lower id.\n\n"
+                "**Status flow:** OPEN → ASSIGNED → IN PROGRESS → COMPLETED; any active "
+                "one can be CANCELLED. A finished tree can't be reassigned.")
         st.caption("Group 43 · Conversational AI Assignment 1")
 
 
@@ -245,11 +292,14 @@ if prompt:
 
 show_sidebar()
 st.title("Urban-tree inspection coordinator")
+st.caption("Decide which damaged tree to fix first, see why, and keep the reason every "
+           "time work moves between crews.")
 
 # Two columns on wide screens; Streamlit stacks them on narrow screens (phones).
 chat_column, queue_column = st.columns([3, 2], gap="large")
 with chat_column:
     show_chat()
+    show_ask_actions()
     show_quick_actions()
 with queue_column:
     show_queue()

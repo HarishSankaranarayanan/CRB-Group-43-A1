@@ -58,6 +58,11 @@ SCENARIOS = [
         "Mark T-999 completed",
         "Show the priority queue",
     ]),
+    ("Q1", "Read-only questions: counts, a filter, one tree", [
+        "How many trees are there?",
+        "Which trees are critical?",
+        "Tell me about T-002",
+    ]),
     ("N6", "Edge: greeting and an unsupported request", [
         "hi",
         "book a crane",

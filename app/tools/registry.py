@@ -221,6 +221,86 @@ def _create_work_order(args: dict) -> ToolResult:
 # --------------------------------------------------------------- registry
 
 # name -> (function, required argument names)
+def _get_overview(args: dict) -> ToolResult:
+    """Answer "how many trees" questions: counts by severity and status, read only.
+
+    Optional filters: severity (e.g. CRITICAL) and status (e.g. IN_PROGRESS).
+    With a filter it lists the matching trees, highest priority first.
+    """
+    severity = _upper(args, "severity")
+    status = _upper(args, "status")
+    every = repository.list_inspections()
+    active = priority.get_queue(10000)          # active only, scored and ranked
+    finished = [i for i in every if i["status"] in ("COMPLETED", "CANCELLED")]
+
+    if severity or status:
+        pool = active + ([] if status not in ("COMPLETED", "CANCELLED") else finished)
+        chosen = [i for i in pool
+                  if (not severity or i["severity"] == severity)
+                  and (not status or i["status"] == status)]
+        label = " ".join(word for word in (severity, status) if word)
+        if not chosen:
+            message = f"There are no {label} inspections right now."
+        else:
+            lines = [
+                f"- {i['tree_id']} at {i['location']}: {i['severity']}, {i['status']}, "
+                f"owner {i.get('assigned_to') or 'none'}"
+                + (f", score {i['priority_score']}" if "priority_score" in i else "")
+                for i in chosen
+            ]
+            message = (f"There {'is' if len(chosen) == 1 else 'are'} {len(chosen)} {label} "
+                       f"inspection{'' if len(chosen) == 1 else 's'}:\n" + "\n".join(lines))
+        return ToolResult(ExecutionStatus.SUCCESS, message,
+                          {"inspections": chosen, "count": len(chosen)})
+
+    def counts(key, values):
+        return ", ".join(f"{v} {sum(i[key] == v for i in active)}" for v in values
+                         if any(i[key] == v for i in active))
+
+    if not active:
+        message = (f"There are no active inspections. {len(finished)} finished "
+                   f"inspection{'' if len(finished) == 1 else 's'} on record.")
+    else:
+        top = active[0]
+        unassigned = sum(not i.get("assigned_to") for i in active)
+        message = (
+            f"There are {len(active)} active tree inspections "
+            f"({len(finished)} more finished).\n"
+            f"By severity: {counts('severity', ('CRITICAL', 'HIGH', 'MEDIUM', 'LOW'))}.\n"
+            f"By status: {counts('status', ('OPEN', 'ASSIGNED', 'IN_PROGRESS'))}. "
+            f"Without an owner: {unassigned}.\n"
+            f"Fix first: {top['tree_id']} at {top['location']} (score {top['priority_score']})."
+        )
+    return ToolResult(ExecutionStatus.SUCCESS, message,
+                      {"active": len(active), "finished": len(finished)})
+
+
+def _get_tree(args: dict) -> ToolResult:
+    """Everything about one tree's latest inspection: details, score, rank, history count."""
+    tree_id = _upper(args, "tree_id")
+    inspection = repository.get_latest_inspection(tree_id)
+    if inspection is None:
+        raise NotFound(f"No inspection was found for tree {tree_id}.")
+    history = repository.get_history(inspection["id"])
+    ranked = next((i for i in priority.get_queue(10000) if i["id"] == inspection["id"]), None)
+
+    message = (
+        f"Tree {tree_id} at {inspection['location']}: {inspection['severity']} "
+        f"{inspection['finding']}, public exposure {inspection['exposure']}.\n"
+        f"Status {inspection['status']}, owner {inspection.get('assigned_to') or 'none'}."
+    )
+    if ranked:
+        message += (f"\nPriority score {ranked['priority_score']} ({ranked['explanation']}), "
+                    f"number {ranked['rank']} in the queue.")
+    else:
+        message += "\nIt is finished, so it is not in the queue."
+    message += (f"\nReassigned {len(history)} time{'' if len(history) == 1 else 's'}."
+                if history else "\nNever reassigned.")
+    return ToolResult(ExecutionStatus.SUCCESS, message,
+                      {"inspection": inspection, "rank": ranked and ranked["rank"],
+                       "reassignments": len(history)})
+
+
 TOOLS: dict[str, tuple[Callable[[dict], ToolResult], tuple[str, ...]]] = {
     "create_inspection": (_create_inspection, ("tree_id", "location", "finding", "severity")),
     "get_queue": (_get_queue, ()),
@@ -228,6 +308,8 @@ TOOLS: dict[str, tuple[Callable[[dict], ToolResult], tuple[str, ...]]] = {
     "update_status": (_update_status, ("tree_id", "status")),
     "get_history": (_get_history, ("tree_id",)),
     "create_work_order": (_create_work_order, ("tree_id",)),
+    "get_overview": (_get_overview, ()),
+    "get_tree": (_get_tree, ("tree_id",)),
 }
 
 

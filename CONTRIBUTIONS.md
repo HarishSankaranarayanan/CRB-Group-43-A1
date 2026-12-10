@@ -30,7 +30,11 @@ the code.
    only active tree ids and shows its id (adjusting Naveen's `ui/quick_actions.py`
    and one of its tests); refusals name the tree instead of an internal id
    (`app/services/reassignment.py`); new evidence, README, report and this file.
-5. Vinothini's original draft (tag `assignment-1` on `ecc28a3`, 6 Dec) was
+5. **First-time-user PR** (by S Harish Sankaranarayanan, after Naveen's UI
+   review): read-only tools `get_overview` and `get_tree` (M4), and the matching
+   intents and the unanswered-question reply in `app/chat/nlu.py` and
+   `app/chat/dialogue.py`, which are in Vinothini's module (M3).
+6. Vinothini's original draft (tag `assignment-1` on `ecc28a3`, 6 Dec) was
    replaced by the layered design; `app/database.py` and the old `/chat` were
    removed in PR #6.
 
