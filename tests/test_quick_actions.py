@@ -13,6 +13,11 @@ def test_demo_tree_id_increments_after_an_active_id():
     assert next_demo_tree_id(["T-014"], next_number=14) == "T-015"
 
 
-def test_demo_tree_id_skips_a_higher_active_id():
+def test_demo_tree_id_skips_only_active_ids():
     """Existing active IDs are not selected even if the session counter lags."""
-    assert next_demo_tree_id(["T-014", "T-016"], next_number=15) == "T-017"
+    assert next_demo_tree_id(["T-014", "T-015", "T-017"], next_number=14) == "T-016"
+
+
+def test_unrelated_large_id_does_not_cause_a_jump():
+    """A walkthrough tree like T-08903 must not push the demo to T-8904."""
+    assert next_demo_tree_id(["T-001", "T-08903"]) == "T-014"

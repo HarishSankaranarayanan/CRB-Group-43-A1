@@ -1,8 +1,8 @@
 """Walk through the API against a RUNNING server and print every call.
 
 Start the server first:   uvicorn app.main:app --host 127.0.0.1 --port 8000
-Then run:                 python scripts/demo_api.py
-Save as evidence:         python scripts/demo_api.py > evidence/api-walkthrough.txt
+Then run:                 python scripts/api_walkthrough.py
+Save as evidence:         python scripts/api_walkthrough.py > evidence/api-walkthrough.txt
 
 Uses a tree id with a timestamp so it can be run more than once on the same
 database without hitting "already has an active inspection".

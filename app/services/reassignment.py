@@ -36,6 +36,13 @@ def _load(inspection_id: int) -> dict:
     return inspection
 
 
+def _name(inspection: dict, capital: bool = True) -> str:
+    """How messages refer to an inspection: by its tree id, which users know."""
+    tree_id = inspection.get("tree_id")
+    name = f"Tree {tree_id}" if tree_id else f"Inspection {inspection['id']}"
+    return name if capital else name[0].lower() + name[1:]
+
+
 def reassign(inspection_id: int, new_owner: str, reason: str, reassigned_by: str) -> dict:
     """Reassign an inspection to a new owner after checking the rules.
 
@@ -54,7 +61,7 @@ def reassign(inspection_id: int, new_owner: str, reason: str, reassigned_by: str
 
     if status in FINAL_STATUSES:
         raise RuleViolation(
-            f"Inspection {inspection_id} is {status}; a finished inspection "
+            f"{_name(inspection)} is {status}; a finished inspection "
             "cannot be reassigned."
         )
 
@@ -71,7 +78,7 @@ def reassign(inspection_id: int, new_owner: str, reason: str, reassigned_by: str
     current_owner = inspection.get("assigned_to") or ""
     if new_owner.casefold() == current_owner.strip().casefold():
         raise RuleViolation(
-            f"Inspection {inspection_id} is already assigned to {current_owner}."
+            f"{_name(inspection)} is already assigned to {current_owner}."
         )
 
     new_status = "ASSIGNED" if status == "OPEN" else status
@@ -104,7 +111,7 @@ def change_status(inspection_id: int, new_status: str) -> dict:
         hint = " Use reassign to assign an owner." if (
             current == "OPEN" and new_status == "ASSIGNED") else ""
         raise RuleViolation(
-            f"Cannot move inspection {inspection_id} from {current} to "
+            f"Cannot move {_name(inspection, capital=False)} from {current} to "
             f"{new_status}. Allowed next statuses: {allowed_text}.{hint}"
         )
     return repository.update_status(inspection_id, new_status)

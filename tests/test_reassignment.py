@@ -216,3 +216,11 @@ def test_real_missing_id_raises_not_found(db):
         reassignment.reassign(999, "Priya", "storm duty", "x")
     with pytest.raises(NotFound):
         reassignment.change_status(999, "CANCELLED")
+
+
+def test_real_messages_name_the_tree_not_the_internal_id(db):
+    inspection = _new(tree_id="T-077", owner="Arun")
+    reassignment.change_status(inspection["id"], "IN_PROGRESS")
+    reassignment.change_status(inspection["id"], "COMPLETED")
+    with pytest.raises(RuleViolation, match="Tree T-077 is COMPLETED"):
+        reassignment.reassign(inspection["id"], "Priya", "storm duty", "x")

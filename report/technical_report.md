@@ -1,155 +1,370 @@
-# BITS Pilani WILP — Conversational AI
-# Group 43: Urban-Tree Inspection and Remediation-Priority Coordinator
-# Assignment 1 — Phase I: Core Implementation
+---
+title: "Urban-Tree Inspection and Remediation-Priority Coordinator"
+subtitle: "Conversational AI · Assignment 1 Phase I · Technical report · Group 43"
+---
 
-## Cover and team identification
-| Role | Name | Institutional email |
+**BITS Pilani WILP · M.Tech AI/ML · Conversational AI**
+
+| Member | ID | Module owned |
 |---|---|---|
-| Coordinator / Member 1 | SHANMUGASUNDARAM M. | 2025aa05346@wilp.bits-pilani.ac.in |
-| Member 2 | NAVEEN KAVIRAJ A. | 2025aa05031@wilp.bits-pilani.ac.in |
-| Member 3 | S HARISH SANKARANARAYANAN | 2025aa05227@wilp.bits-pilani.ac.in |
-| Member 4 | VINOTHINI A. | 2025ab05176@wilp.bits-pilani.ac.in |
+| S Harish Sankaranarayanan | 2025aa05227 | M4: contracts, tool layer, REST API, Streamlit UI |
+| Naveen Kaviraj A. | 2025aa05031 | M1: data layer (schema, repository, seed data) |
+| Shanmugasundaram M. | 2025aa05346 | M2: priority scoring and reassignment services |
+| Vinothini A. | 2025ab05176 | M3: conversation manager (NLU, dialogue state, replies) |
+
+Repository: <https://github.com/HarishSankaranarayanan/CRB-Group-43-A1> (tag `assignment-1`) ·
+Video: see `STREAM_LINK.txt`
 
 ## Abstract
-The Urban-Tree Inspection and Remediation-Priority Coordinator is a FastAPI and SQLite application for municipal arborists and remediation coordinators. It registers unique tree inspections, assigns transparent severity scores, creates a priority queue, persists reassignment reasons, records status transitions, and maintains conversational session context. The Phase I implementation uses no external credentials or hosted model. It provides Swagger documentation, reproducible SQLite persistence, rule-based conversational handling, and automated API tests. The planned Phase II extension is cited retrieval over approved maintenance guidelines, prioritization explanations, and an approval-gated work-order tool.
 
-## 1. Problem definition and approved scope
-The real-world problem is that inspection findings must be converted into an auditable and consistently ordered remediation queue while work ownership changes. The application targets municipal inspection coordinators, arborists, and remediation teams. It records the finding, location, species, severity, owner, status, notes, priority score, and complete reassignment history.
+City arborists inspect trees every day and find cracked branches, leaning trunks
+and rot. Supervisors must decide which tree to fix first and must be able to see
+why work moved from one crew to another. We built a task-oriented conversational
+assistant that turns inspection findings, typed in plain English, into a scored
+and ranked remediation queue, reassigns work only with a recorded reason, tracks
+each inspection through a fixed status workflow, and requests work orders. The
+system is a layered Python application: a rule-based conversation manager (intent
+detection, slot extraction, dialogue state, clarifying questions) and a REST API
+both call one tool layer, which calls the business services and an SQLite
+repository. Every action is reported with one of four labels (SUCCESS, SIMULATED,
+FAILED or PENDING_APPROVAL), and the assistant never claims an action it did not
+perform. A Streamlit chat client shows the conversation with a status badge on
+every reply next to the live queue. 237 automated tests pass, covering every use
+case, multi-turn context, graceful recovery and negative cases. Phase II will add
+retrieval over maintenance guidelines and an approval-gated work-order tool.
 
-Boundaries: this Phase I prototype does not dispatch real crews, process private citizen records, use external telemetry, or execute uncontrolled work-order actions. All inspections and owners are synthetic or authorized test data.
+## 1. Problem and target users
 
-Measurable objectives: CRITICAL inspections receive the highest score (40), followed by HIGH (30), MEDIUM (20), and LOW (10); active inspections are ordered highest score first with earliest timestamp breaking ties; duplicate tree IDs are rejected; reassignment preserves previous owner, new owner, reason, actor, and timestamp; invalid tools or operations do not falsely report success.
+**Problem.** Inspection findings arrive faster than crews can act on them. Without
+a shared, explainable priority order, crews fix what is nearest or newest, not
+what is most dangerous, and handovers between crews lose the reason why work moved.
 
-## 2. Requirements and functional objectives
-- Maintain unique inspection records.
-- Accept only CRITICAL, HIGH, MEDIUM, or LOW severity values.
-- Expose create, retrieve, filter, queue, reassign, history, status, and chat operations.
-- Maintain basic multi-turn session state.
-- Distinguish HTTP 200/201 success, 404 missing resources, 409 duplicate data, 422 invalid input, and failed chat actions.
-- Provide at least five successful scenarios and negative/edge scenarios.
+**Users.**
 
-## 3. Initial use cases
-| ID | Example user input | Processing | Expected output | Success criterion |
+* *Field arborists and inspectors* log findings from the site and update status.
+* *Inspection coordinators and supervisors* read the queue, reassign work and
+  approve critical work orders.
+* *Remediation crews* see what is assigned to them and why.
+
+**Boundaries of Phase I.** No real work-order or dispatch system is contacted
+(work orders are simulated or wait for approval); there is no login or role
+check; all data is synthetic; English only.
+
+[Insert the faculty approval reference for the Group 43 problem statement.]
+
+## 2. Objectives and requirements
+
+| # | Objective | How it is measured | Result |
+|---|---|---|---|
+| O1 | Every action reports an honest status | All tool results carry one of four labels; a wording test checks every tool | Met: `test_tools.py` wording tests pass |
+| O2 | The queue order is explainable and deterministic | Each item carries a score sentence; ties break by age, then id | Met: `test_priority.py` (14 tests) |
+| O3 | No reassignment without a reason | Reason of at least 5 characters required; history row written in the same transaction | Met: `test_reassignment.py`, `test_repository.py` |
+| O4 | One active inspection per tree | Partial unique index in SQLite | Met: N2 transcript, repository tests |
+| O5 | Multi-turn context | "it"/"that" resolve to the last tree; missing details are asked one at a time | Met: M1, M2 transcripts, `test_dialogue_recovery.py` |
+| O6 | Graceful recovery | "never mind" drops a pending request; errors leave the conversation usable | Met: R1, N5 transcripts |
+| O7 | Same behaviour from chat and API | Both call `run_tool` only | Met by design; `test_api.py`, `test_chat_end_to_end.py` |
+
+Functional requirements: log an inspection; show the priority queue; reassign
+with a reason; update status along allowed moves only; show reassignment
+history; request a work order. Non-functional: reproducible local setup with no
+secrets, deterministic tests on a temporary database, typed errors instead of
+crashes.
+
+## 3. Use cases
+
+| ID | User says | System does | Output | Success criterion |
 |---|---|---|---|---|
-| UC1 | Create CRITICAL branch-failure inspection for T-001 | Validate and assign score 40 | 201 response; status ASSIGNED if owner supplied | Inspection is first in active queue |
-| UC2 | Ask for highest priorities | Sort active records by score and creation time | Ordered CRITICAL/HIGH/MEDIUM/LOW list | Severity ordering and tie logic are correct |
-| UC3 | Reassign T-001 from Arun to Priya with reason | Insert audit row and update owner/status | 200 response and complete history | Old/new owner and reason remain available |
-| UC4 | Update T-001 status to IN_PROGRESS | Validate status and persist update | 200 response with updated status | Status filter returns the inspection |
-| UC5 | Ask for status summary | Group persisted inspections by status | Counts for each status | Counts match database records |
-| UC6 | Continue chat using supplied location | Persist session JSON and reuse location | Same session ID and retained context | User does not repeat location |
-| UC7 | Request unavailable tool | Detect unavailable-tool text and avoid state mutation | FAILED response | No false success or database change |
+| UC1 | "Log CRITICAL inspection for T-014 in Sector 7 near the school, finding: cracked branch over the footpath" | Extracts tree, place, severity, finding; infers HIGH exposure from "school"/"footpath"; saves; scores; ranks | SUCCESS, score 50 with explanation, rank | Row saved, score explained |
+| UC2 | "Show the priority queue" | Scores active inspections, sorts | Top 3 with score, status, owner | Highest score first, stable ties |
+| UC3 | "Reassign T-014 to Priya because Arun moved to storm duty" | Checks rules, updates owner, writes history | SUCCESS naming old owner, new owner, reason | History row with reason |
+| UC4 | "Mark it in progress" | Resolves "it", checks allowed move | SUCCESS, ASSIGNED to IN_PROGRESS | Disallowed moves refused |
+| UC5 | "Show history for that" | Reads history, newest first | Entries with who, when, why | Reason visible |
+| UC6 | "Create a work order for that" | CRITICAL needs approval; others simulated | PENDING_APPROVAL or SIMULATED, never SUCCESS | No false claim of dispatch |
 
 ## 4. Architecture and data flow
-The annotated architecture diagram is in `docs/architecture.svg`.
+
+![Component architecture: both the chat and the REST API reach the services only through run_tool.](figures/architecture.png){width=95%}
+
+**Request pipeline (chat).** The Streamlit client sends `POST /chat` with a
+session id and the message. `handle_message` loads the session state, detects
+the intent (log, queue, reassign, status, history, work order, help, reset) and
+extracts slots with regular expressions (tree id `T-<number>`, severity,
+location, finding, owner, reason, status). If a required slot is missing it asks
+for that one detail and stores the pending intent; the next message fills it,
+even when it is a bare answer such as "Lake View Road". When the request is
+complete it calls `run_tool`, saves the state, and formats the result with its
+status label.
+
+**Dialogue state** (stored per session as JSON in `conversation_sessions`):
+`intent` (pending request), `slots` (details collected so far), `last_tree_id`
+(for "it", "that", "same"), `last_result` (status of the last turn, shown as a
+badge in the UI).
+
+**Tool layer.** `run_tool(name, args)` looks the tool up in `TOOLS`, checks
+required arguments, calls it, and converts `NotFound`, `RuleViolation` and
+unexpected exceptions into a FAILED `ToolResult` with `data["error"]` set to
+`not_found`, `rule_violation`, `missing_args`, `unknown_tool` or `internal`. It
+never raises, so neither caller can crash on a bad request.
+
+**REST API.** Each route is a thin wrapper: build the arguments, call
+`run_tool`, and convert the result with `to_response`: SUCCESS, SIMULATED and
+PENDING_APPROVAL give 200 (201 for a new inspection); FAILED gives 404, 409, 422
+or 500 by error type. Request fields are optional on purpose so that a missing
+field reaches `run_tool` and is reported in the same wording as the chat.
+
+**Data model** (SQLite, `app/db/schema.py`):
+
+| Table | Key columns | Rules |
+|---|---|---|
+| `inspections` | tree_id, location, species, finding, severity, exposure, status, assigned_to, created_at | CHECK constraints on severity, exposure, status; partial unique index: one active inspection per tree |
+| `reassignment_history` | inspection_id, previous_owner, new_owner, reason, reassigned_by, created_at | Written in the same transaction as the owner change |
+| `work_orders` | inspection_id, status, note | Status mirrors the returned label |
+| `conversation_sessions` | session_id, state JSON | One row per chat session |
+
+**Priority score** = severity points (CRITICAL 40, HIGH 30, MEDIUM 20, LOW 10) +
+exposure points (HIGH 10, MEDIUM 5, LOW 0) + aging (1 point per 2 full days
+open, capped at 10). The cap lets old low-risk work rise without overtaking new
+critical work. The returned sentence, for example "CRITICAL 40 + exposure HIGH
+10 + 6 days open 3 = 53", is shown to the user.
+
+![Status workflow from ALLOWED_MOVES. OPEN becomes ASSIGNED only through a reassignment.](figures/status-state-machine.png){width=80%}
+
+**Failure handling.** Validation happens before any write. A refused request
+always ends with "Nothing was changed." Unexpected errors are logged with the
+stack trace for developers and shown to users as a safe message.
+
+## 5. Technology decisions
+
+| Decision | Alternatives considered | Why |
+|---|---|---|
+| Rule-based NLU and dialogue manager | Hosted LLM | Deterministic and fully testable, no API keys or cost, every reply traceable to code. An LLM is planned for Phase II retrieval only. |
+| One tool layer (`run_tool`) for chat and API | Separate logic per interface | One place for validation and error mapping; chat and API cannot drift apart. |
+| FastAPI | Flask, Django | Request models, automatic OpenAPI docs at `/docs`, TestClient for tests. |
+| SQLite | PostgreSQL | No server to install, one file, partial unique index and CHECK constraints available; enough for a prototype. |
+| Transparent additive score | Learned ranking | Supervisors must see why a tree is first; safety decisions need explanations. |
+| Streamlit client over HTTP | Chainlit, custom JavaScript | Python only, so every member can read it; Chainlit would have upgraded our pinned FastAPI and uvicorn. The UI imports no application code. |
+| pytest with a temporary database per test | Shared test database | Tests are independent and never touch real data (`DATABASE_PATH` is read on every call). |
+
+## 6. Implementation by module
+
+**M1 Data layer (Naveen Kaviraj A.).** `app/db/schema.py` defines the four
+tables and the partial unique index. `app/db/repository.py` is the only code
+that runs SQL: `create_inspection`, `get_inspection` (returns `None` when
+missing, as the shared interface specifies), `get_active_inspection`,
+`get_latest_inspection`, `list_inspections`, `update_status`,
+`apply_reassignment` (owner change and history row in one transaction),
+`get_history`, `create_work_order`, `save_session`, `load_session`.
+`scripts/seed.py` creates 12 demo trees and puts them into realistic states
+through `run_tool`, so the normal rules apply; `--reset` starts fresh.
+
+**M2 Services (Shanmugasundaram M.).** `app/services/priority.py`:
+`score_inspection` validates its inputs and returns the score with its
+explanation; `get_queue` scores every active inspection, sorts by score, then
+oldest, then lowest id, and adds `rank` and `days_open`.
+`app/services/reassignment.py`: `ALLOWED_MOVES` is the state machine;
+`reassign` checks, in order, that the inspection exists, is not finished, has a
+reason of at least five characters and a new owner different from the current
+one; `change_status` refuses any move not in `ALLOWED_MOVES` and lists the
+allowed ones. Messages name the tree, not the internal id.
+
+**M3 Conversation manager (Vinothini A.).** `app/chat/nlu.py`: `detect_intent`
+(whole-word patterns; "never mind" and "help" first) and `extract_slots`
+(including public exposure inferred from place words: "road", "footpath",
+"school" give HIGH; "park path", "garden" give MEDIUM). `app/chat/dialogue.py`:
+`handle_message` keeps the state, asks for one missing detail at a time, fills
+the asked slot from a bare answer, reuses the last tree only for "it"/"that"/
+"same", and supports reset and help. `app/chat/responses.py`:
+`format_tool_result` adds a status prefix or listing only when the tool message
+does not already contain it.
+
+**M4 Contracts, tools, API, UI (S Harish Sankaranarayanan).**
+`app/contracts.py` (`ExecutionStatus`, `ToolResult`, `NotFound`,
+`RuleViolation`, allowed values), `app/config.py`, the temporary-database test
+fixture; `app/tools/registry.py` with `run_tool` and six tools
+(`create_inspection`, `get_queue`, `reassign_inspection`, `update_status`,
+`get_history`, `create_work_order`; the last never returns SUCCESS);
+`app/api/routes.py` and `app/main.py`; `ui/streamlit_app.py` with quick actions
+(the Log action uses the next tree id that has no active inspection), status
+badges, live queue, history lookup and API status.
+
+## 7. Conversation transcripts
+
+Complete transcripts are in `evidence/chat-transcripts.txt` (generated by
+`scripts/chat_transcripts.py` through `POST /chat` on freshly seeded data).
+Five representative excerpts:
+
+**T1: main use cases (UC1 to UC6)**
 
 ```text
-User / Swagger UI
-        |
-        v
-FastAPI routes + Pydantic validation
-        |
-        v
-Application logic: severity scoring, queue sorting, status, reassignment
-        |
-        v
-SQLite: inspections, reassignment_history, conversation_sessions
-        |
-        v
-JSON/HTTP response or FAILED/validation/not-found response
+User: Log CRITICAL inspection for T-014 in Sector 7 near the school, finding: cracked branch over the footpath
+Bot [SUCCESS]: Saved inspection for tree T-014 (CRITICAL, exposure HIGH, not assigned yet). Priority score 50:
+               CRITICAL 40 + exposure HIGH 10 + 0 days open 0 = 50. It is number 2 in the queue.
+User: Reassign T-014 to Priya because Arun moved to storm duty
+Bot [SUCCESS]: Reassigned tree T-014 from nobody to Priya. Reason: Arun moved to storm duty. Status is now ASSIGNED.
+User: Mark it in progress
+Bot [SUCCESS]: Tree T-014 moved from ASSIGNED to IN_PROGRESS.
+User: Create a work order for that
+Bot [PENDING_APPROVAL]: Work order for tree T-014 is waiting for supervisor approval because the finding is
+               CRITICAL. No crew has been notified yet.
 ```
 
-`app/main.py` owns HTTP endpoints and chat intent handling. `app/database.py` owns schema initialization and SQLite connections. `/inspections` creates and retrieves records. `/queue` returns active work sorted by priority score. `/reassign` writes an immutable-style audit row and updates the current owner. `/chat` maintains a session-specific JSON context and explicitly reports unavailable-tool failures.
+**T2: multi-turn, missing reason (M1)**
 
-## 5. Dialogue state and error handling
-Each chat session has a generated or caller-supplied session ID. Turn messages and assistant responses are stored in `conversation_sessions.context_json`. When a location is supplied, it is retained and reused in a later turn. Ambiguous requests receive a clarification or capability description. Invalid severity and status values return HTTP 422. Unknown inspections return 404. Duplicate tree IDs return 409. Unavailable-tool requests return a FAILED message and cannot modify inspection state.
+```text
+User: Reassign T-002 to Arun
+Bot [clarification]: What reason should I record for the reassignment?
+User: because the crew changed
+Bot [SUCCESS]: Reassigned tree T-002 from Ravi to Arun. Reason: the crew changed. Status is now ASSIGNED.
+```
 
-## 6. Technology decisions
-| Decision | Alternative | Reason and trade-off |
+**T3: multi-turn, bare answers (M2)**
+
+```text
+User: Log a new inspection for T-021
+Bot [clarification]: What is the inspection location?
+User: Park Lane garden
+Bot [clarification]: Which severity should I use: CRITICAL, HIGH, MEDIUM or LOW?
+User: medium
+Bot [clarification]: What finding did you inspect?
+User: dead branch
+Bot [SUCCESS]: Saved inspection for tree T-021 (MEDIUM, exposure MEDIUM, not assigned yet). Priority score 25 ...
+```
+
+**T4: graceful recovery (R1)**
+
+```text
+User: Log a new inspection for T-022
+Bot [clarification]: What is the inspection location?
+User: never mind
+Bot [reset]: Okay, I dropped that request. Nothing was changed.
+```
+
+**T5: refusals (N3, N5)**
+
+```text
+User: Mark T-014 completed
+Bot [SUCCESS]: Tree T-014 moved from IN_PROGRESS to COMPLETED.
+User: Reassign T-014 to Ravi because extra hands needed
+Bot [FAILED]: Could not do that: Tree T-014 is COMPLETED; a finished inspection cannot be reassigned. Nothing was changed.
+User: Mark T-999 completed
+Bot [FAILED]: Could not do that: No inspection was found for tree T-999. Nothing was changed.
+```
+
+![Streamlit client after UC1 to UC6: status badges, live queue with score bars, and the reassignment history of T-014.](../evidence/screenshots/local-02-ui-use-cases.png){width=100%}
+
+## 8. Testing
+
+**Automated tests: 237 passed** (`python -m pytest -q`, `evidence/test-results.txt`).
+Each test uses its own temporary SQLite file.
+
+| File | Test cases | Covers |
 |---|---|---|
-| Python 3.13 | Another runtime | Available local and Prayogshala-compatible interpreter |
-| FastAPI | Flask/Django | Built-in OpenAPI, Pydantic validation, and concise route implementation |
-| SQLite | PostgreSQL | Local reproducibility and no external service dependency; limited concurrent production scale |
-| Rule-based priorities | ML ranking | Priority policy is transparent and auditable |
-| Rule-based chat | Hosted LLM | No credentials, reproducible behavior, and clear operation status; less semantic flexibility |
+| test_tools.py, test_tools_end_to_end.py | 55 | dispatcher, error mapping, every tool, wording rules, full lifecycle |
+| test_reassignment.py | 54 | every allowed and refused move, reassign rule order, real-database checks |
+| test_nlu.py | 30 | intents and slots for representative phrasings |
+| test_priority.py | 29 | every severity and exposure, aging cap, tie-break, rank and days open |
+| test_dialogue.py, test_dialogue_recovery.py | 19 | clarification, references, bare answers, reset, help, no silent reuse |
+| test_repository.py, test_seed.py | 15 | schema rules, transactions, sessions, seed states |
+| test_api.py | 14 | every endpoint and HTTP code (201, 200, 404, 409, 422), chat session |
+| test_chat_end_to_end.py | 7 | chat through real tools and database |
+| test_responses.py, test_contracts.py, test_quick_actions.py | 14 | reply wording, contracts, UI tree ids |
 
-No LLM model, quantization setting, batch size, or external model API is used in Phase I. The core implementation deliberately does not claim AI-generated findings or completed work. No secrets are required.
+**Scenario, multi-turn, recovery and negative tests** (actual output from
+`evidence/chat-transcripts.txt`):
 
-## 7. Source-code implementation
-- `app/main.py`: application lifecycle, Pydantic models, inspection creation/filtering, queue ordering, reassignment audit, status updates, and chat/session behavior.
-- `app/database.py`: SQLite connection management, foreign keys, table creation, and database lifecycle.
-- `tests/test_api.py`: functional, persistence, validation, chat, and negative tests.
-- `README.md`: setup, run commands, API examples, tests, limitations, and ownership.
-- `requirements.txt`: pinned local Python dependencies.
-- `.env.example`: safe placeholder-only configuration.
+| ID | Type | Input | Expected | Actual | Pass |
+|---|---|---|---|---|---|
+| S1 | Scenario | Log CRITICAL inspection for T-014 ... | SUCCESS, score 50, rank | SUCCESS, score 50, "number 2 in the queue" | Yes |
+| S2 | Scenario | Show the priority queue | Highest score first | T-001 50, T-014 50 (older first), T-005 45 | Yes |
+| S3 | Scenario | Reassign T-014 to Priya because ... | Reason stored | SUCCESS, reason in history | Yes |
+| S4 | Scenario | Mark it in progress | ASSIGNED to IN_PROGRESS | SUCCESS, same | Yes |
+| S5 | Scenario | Show history for that | 1 entry with reason | 1 entry, "nobody -> Priya ... Reason: Arun moved to storm duty" | Yes |
+| S6 | Scenario | Create a work order for that | PENDING_APPROVAL | PENDING_APPROVAL, "No crew has been notified yet" | Yes |
+| M1 | Multi-turn | Reassign T-002 to Arun / because the crew changed | Ask reason, then SUCCESS for T-002 | Same | Yes |
+| M2 | Multi-turn | Log ... T-021 / Park Lane garden / medium / dead branch | Ask one detail at a time | Three questions, then SUCCESS, exposure MEDIUM | Yes |
+| R1 | Recovery | Log ... T-022 / never mind | Request dropped | "Okay, I dropped that request. Nothing was changed." | Yes |
+| N1 | Negative | Reassign it ... (new session) | Ask which tree | "Which tree should I use?" | Yes |
+| N2 | Negative | Log T-014 again while active | FAILED | "already has an active inspection. Nothing was changed." | Yes |
+| N3 | Negative | Reassign completed T-014 | FAILED, names COMPLETED | "Tree T-014 is COMPLETED ..." | Yes |
+| N4 | Negative | Mark T-012 completed (OPEN) | FAILED, lists allowed moves | "Allowed next statuses: CANCELLED" | Yes |
+| N5 | Negative | Mark T-999 completed | FAILED not found; chat continues | FAILED; next "Show the priority queue" succeeds | Yes |
+| N6 | Edge | hi / book a crane | Help, then safe fallback | Help text; fallback ending "Nothing was changed." | Yes |
 
-## 8. Testing and evaluation metrics
-Metrics are pass/fail functional correctness, HTTP status correctness, priority-order accuracy, reassignment-history completeness, session continuity, graceful negative handling, and reproducible test pass count.
+**API walkthrough** (`evidence/api-walkthrough.txt`): all seven endpoints return
+the expected codes, plus one 404 (unknown tree), one 409 (disallowed status
+move) and one 422 (missing fields).
 
-| Test | Input | Expected | Actual | Result |
-|---|---|---|---|---|
-| Priority order | LOW, MEDIUM, CRITICAL | CRITICAL, MEDIUM, LOW | Test passed | Pass |
-| Reassignment history | Owner Arun → Priya plus reason | 200 and audit fields | Test passed | Pass |
-| Status update/filter | IN_PROGRESS | Updated status and filter match | Test passed | Pass |
-| Duplicate tree ID | Same T-DUP twice | 409 | Test passed | Pass |
-| Invalid severity | URGENT | 422 | Test passed | Pass |
-| Missing inspection | ID 999 | 404 | Test passed | Pass |
-| Multi-turn chat | Priority query, then status in same session | Same session ID retained | Test passed | Pass |
-| Location context | Supply location, then say “that location” | Stored location reused | Test passed | Pass |
-| Unknown tool | unavailable work-order tool | FAILED; no state change | Test passed | Pass |
+**BITS Prayogshala.** [Insert the screenshots of the Prayogshala run here:
+`python -m pytest -q`, `python scripts/seed.py --reset`, server start and
+`python scripts/api_walkthrough.py`, each showing the login and date. Files:
+`evidence/screenshots/prayogshala-*.png`.]
 
-Current evidence: `evidence/test-results.txt` records **9 passed, 2 deprecation warnings**. `evidence/api-transcript.txt` records representative API scenarios.
+## 9. Limitations
 
-## 9. Screenshots and execution evidence
-Place verified screenshots in `evidence/screenshots/`:
-- application startup and Uvicorn URL;
-- Swagger `/docs` page;
-- repository structure;
-- LOW/MEDIUM/CRITICAL inspection responses;
-- `/queue` response;
-- reassignment response and history;
-- multi-turn chat;
-- negative tests;
-- pytest terminal output;
-- BITS Prayogshala development/testing screen.
+* The NLU is rule-based: tree ids must look like `T-014`, and phrasing outside
+  the supported patterns falls back to a help message.
+* Exposure is inferred from a short list of place words; other places default
+  to the tool's LOW exposure unless the user states it.
+* Work orders are simulated or wait for approval; no approval step or real
+  dispatch exists yet.
+* No authentication or roles; anyone can reassign work.
+* A single SQLite file suits one office, not many concurrent writers.
+* English only; no spelling correction.
 
-## 10. Limitations and defects
-- The chat interface uses deterministic keyword rules and does not perform semantic retrieval or LLM generation.
-- SQLite is suitable for the prototype but requires migration for high-concurrency production use.
-- Priority is based only on severity and creation time; future risk factors and council policy may require weighted scoring.
-- A real work-order API and approval system are not connected.
-- A FastAPI deprecation warning remains for the startup event decorator.
-- The application does not authenticate users or enforce role-based authorization in Phase I.
+## 10. Phase II extension
 
-## 11. Phase II extension
-The approved Phase II extension is RAG over maintenance guidelines, explanations for priority decisions, and an approved work-order tool. It must require citations, role/approval checks, simulation/real status labels, audit history, retrieval evaluation, and no real-world side effects until authorized.
+* Retrieval-augmented answers over the city's tree-maintenance guidelines, so
+  the assistant can explain *why* a finding is critical and what the standard
+  remedy is.
+* An approval-gated work-order tool: supervisors approve PENDING_APPROVAL orders
+  in the chat, with the approval recorded.
+* An LLM fallback for intent detection when the rule-based parser is unsure,
+  keeping the tool layer and its honest status labels unchanged.
 
-## 12. Individual contribution declaration
-The final matrix is maintained in `CONTRIBUTIONS.md`. Video timestamps and Stream evidence must be added after the team completes the recording. Repository commits and demonstrated files must match each member's owned module.
+## 11. Contribution matrix
 
-## 13. Reproduction instructions
+Full matrix with commits, authorship notes and video timestamps: `CONTRIBUTIONS.md`.
+
+| Member | Module | Main pull requests | Video segment |
+|---|---|---|---|
+| S Harish Sankaranarayanan | M4 contracts, tools, API, UI | #1, #5, #6, final fix | [hh:mm-hh:mm] |
+| Naveen Kaviraj A. | M1 data layer | #2, #10 | [hh:mm-hh:mm] |
+| Shanmugasundaram M. | M2 services | #3, #8 | [hh:mm-hh:mm] |
+| Vinothini A. | M3 conversation manager | #4, #9 | [hh:mm-hh:mm] |
+
+## 12. Reproduction
+
 ```bash
-cd /Users/vinothinivinu/Downloads/CRB_Assignment
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-pytest -q
-uvicorn app.main:app --host 127.0.0.1 --port 8000
+git clone https://github.com/HarishSankaranarayanan/CRB-Group-43-A1.git
+cd CRB-Group-43-A1
+python -m venv .venv
+source .venv/bin/activate          # Windows PowerShell: .venv\Scripts\Activate.ps1
+pip install -r requirements.txt -r requirements-ui.txt
+python -m pytest -q                                  # 237 passed
+python scripts/seed.py --reset
+uvicorn app.main:app --host 127.0.0.1 --port 8000    # API docs at /docs
+streamlit run ui/streamlit_app.py                    # second terminal
+python scripts/chat_transcripts.py > evidence/chat-transcripts.txt
+python scripts/api_walkthrough.py > evidence/api-walkthrough.txt
 ```
 
-Open `http://127.0.0.1:8000/docs`. Create synthetic inspections in Swagger, then query `/queue`, reassign an inspection, view history, and test `/chat`.
+Python 3.10 or newer; no API keys; optional `DATABASE_PATH` in `.env.example`.
 
-## 14. Submission links
-- GitHub: https://github.com/vinupreethi/CRB-Group-43-A1-Phase-I
-- Repository phase tag: `assignment-1`
-- Microsoft Stream: replace placeholder in `STREAM_LINK.txt` after institutional upload
-- Report name: `Group_43_A1_PhaseI_Report.pdf`
+## 13. Links and references
 
-## 15. References
-- FastAPI documentation: https://fastapi.tiangolo.com/
-- Pydantic documentation: https://docs.pydantic.dev/
-- SQLite documentation: https://www.sqlite.org/docs.html
-- Uvicorn documentation: https://www.uvicorn.org/
-- Course handout: AIMLCZG521 Phase I assignment document supplied for Group 43
+* Repository: <https://github.com/HarishSankaranarayanan/CRB-Group-43-A1>, tag `assignment-1`
+* Video: `STREAM_LINK.txt`
+* FastAPI documentation: <https://fastapi.tiangolo.com>
+* SQLite partial indexes: <https://www.sqlite.org/partialindex.html>
+* Pydantic: <https://docs.pydantic.dev>
+* Streamlit chat elements: <https://docs.streamlit.io/develop/api-reference/chat>
+* pytest: <https://docs.pytest.org>
 
-## 16. AI assistance disclosure
-GitHub Copilot and/or AI-assisted development tools were used to scaffold the project, explain syntax, generate test cases, draft documentation, and create the report structure. Every submitted implementation and test must be understood and reproducible by the credited team member. AI output was not used to fabricate tests, execution evidence, commits, or Microsoft Stream access.
+## 14. AI assistance disclosure
+
+AI coding assistants were used to draft parts of the code, tests and
+documentation from the team's own design, fixed interfaces and prompts. Every
+change was reviewed, run against the full test suite and committed by a team
+member; each member can explain the module they own. Prompts and details per
+member are in `docs/ai_usage/`, and `CONTRIBUTIONS.md` records where a commit's
+account and its author differ.
