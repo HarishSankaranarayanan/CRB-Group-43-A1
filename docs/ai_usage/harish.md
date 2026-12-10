@@ -87,3 +87,12 @@ only active tree ids and shows its id; refusals name the tree instead of the
 internal id; new evidence scripts and files (`scripts/chat_transcripts.py`);
 README, `CONTRIBUTIONS.md` and the technical report rewritten for the final
 design. I reviewed every change and ran the full test suite (237 passed).
+
+## Phase 6: first-time-user help (after the first UI review)
+Drafted with Claude after a teammate's question, "how many trees are
+available?", got "Which tree should I use?". Added two read-only tools
+(`get_overview`, `get_tree`), the matching intents in `app/chat/nlu.py` and
+`app/chat/dialogue.py` (Vinothini's module; she was told about the change), a
+clearer reply when a pending question is not answered, and a first-visit guide in
+the UI (purpose line, three steps, Ask/Act buttons, label and score guides).
+8 new tests; the full suite passed (245).

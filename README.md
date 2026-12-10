@@ -66,7 +66,7 @@ uvicorn app.main:app --host 127.0.0.1 --port 8000       # API; docs at http://12
 streamlit run ui/streamlit_app.py                       # second terminal; UI at http://localhost:8501
 ```
 
-Try in the chat: `Log CRITICAL inspection for T-014 in Sector 7 near the school,
+Try in the chat: `How many trees are there?`, `Which trees are critical?`, `Tell me about T-001`, then `Log CRITICAL inspection for T-014 in Sector 7 near the school,
 finding: cracked branch over the footpath`, then `Show the priority queue`,
 `Reassign it to Priya because Arun moved to storm duty`, `Mark it in progress`,
 `Show history for that`, `Create a work order for that`. Type `help` for more,
@@ -82,7 +82,7 @@ or `never mind` to drop a half-finished request. Tree ids look like `T-014`.
 | `PATCH /inspections/{tree_id}/status` | `update_status` | 200 |
 | `GET /inspections/{tree_id}/history` | `get_history` | 200 |
 | `POST /work-orders` | `create_work_order` | 200 (`PENDING_APPROVAL` or `SIMULATED`) |
-| `POST /chat` | conversation manager | 200 |
+| `POST /chat` | conversation manager (also answers "how many trees" and "tell me about T-001" with the read-only tools `get_overview` and `get_tree`) | 200 |
 
 Failures return `{"status": "FAILED", "message": "... Nothing was changed.", "data": {"error": ...}}`
 with 404 (not found), 409 (rule violation), 422 (missing details) or 500.
@@ -90,7 +90,7 @@ with 404 (not found), 409 (rule violation), 422 (missing details) or 500.
 ## Test
 
 ```bash
-python -m pytest -q        # 237 tests; each uses its own temporary database
+python -m pytest -q        # 245 tests; each uses its own temporary database
 ```
 
 ## Reproduce the evidence
@@ -126,7 +126,7 @@ app/chat/                         nlu, dialogue, responses
 app/api/routes.py, app/main.py    FastAPI app
 ui/                               Streamlit client (talks to the API over HTTP)
 scripts/                          seed, API walkthrough, chat transcripts
-tests/                            237 pytest tests
+tests/                            245 pytest tests
 evidence/                         test output, transcripts, screenshots
 report/                           technical report (Markdown and PDF)
 docs/ai_usage/                    AI-assistance disclosure per member

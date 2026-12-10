@@ -29,7 +29,7 @@ both call one tool layer, which calls the business services and an SQLite
 repository. Every action is reported with one of four labels (SUCCESS, SIMULATED,
 FAILED or PENDING_APPROVAL), and the assistant never claims an action it did not
 perform. A Streamlit chat client shows the conversation with a status badge on
-every reply next to the live queue. 237 automated tests pass, covering every use
+every reply next to the live queue. 245 automated tests pass, covering every use
 case, multi-turn context, graceful recovery and negative cases. Phase II will add
 retrieval over maintenance guidelines and an approval-gated work-order tool.
 
@@ -87,7 +87,7 @@ crashes.
 
 **Request pipeline (chat).** The Streamlit client sends `POST /chat` with a
 session id and the message. `handle_message` loads the session state, detects
-the intent (log, queue, reassign, status, history, work order, help, reset) and
+the intent (log, queue, reassign, status, history, work order, overview, one-tree lookup, help, reset) and
 extracts slots with regular expressions (tree id `T-<number>`, severity,
 location, finding, owner, reason, status). If a required slot is missing it asks
 for that one detail and stores the pending intent; the next message fills it,
@@ -182,7 +182,7 @@ does not already contain it.
 `RuleViolation`, allowed values), `app/config.py`, the temporary-database test
 fixture; `app/tools/registry.py` with `run_tool` and six tools
 (`create_inspection`, `get_queue`, `reassign_inspection`, `update_status`,
-`get_history`, `create_work_order`; the last never returns SUCCESS);
+`get_history`, `create_work_order`; the last never returns SUCCESS) plus two read-only tools for questions, `get_overview` ("how many trees", "which are critical") and `get_tree` ("tell me about T-001");
 `app/api/routes.py` and `app/main.py`; `ui/streamlit_app.py` with quick actions
 (the Log action uses the next tree id that has no active inspection), status
 badges, live queue, history lookup and API status.
@@ -254,7 +254,7 @@ Bot [FAILED]: Could not do that: No inspection was found for tree T-999. Nothing
 
 ## 8. Testing
 
-**Automated tests: 237 passed** (`python -m pytest -q`, `evidence/test-results.txt`).
+**Automated tests: 245 passed** (`python -m pytest -q`, `evidence/test-results.txt`).
 Each test uses its own temporary SQLite file.
 
 | File | Test cases | Covers |
@@ -268,6 +268,7 @@ Each test uses its own temporary SQLite file.
 | test_api.py | 14 | every endpoint and HTTP code (201, 200, 404, 409, 422), chat session |
 | test_chat_end_to_end.py | 7 | chat through real tools and database |
 | test_responses.py, test_contracts.py, test_quick_actions.py | 14 | reply wording, contracts, UI tree ids |
+| test_overview_and_lookup.py | 8 | how-many and one-tree questions, help phrasings, unanswered questions |
 
 **Scenario, multi-turn, recovery and negative tests** (actual output from
 `evidence/chat-transcripts.txt`):
@@ -340,7 +341,7 @@ cd CRB-Group-43-A1
 python -m venv .venv
 source .venv/bin/activate          # Windows PowerShell: .venv\Scripts\Activate.ps1
 pip install -r requirements.txt -r requirements-ui.txt
-python -m pytest -q                                  # 237 passed
+python -m pytest -q                                  # 245 passed
 python scripts/seed.py --reset
 uvicorn app.main:app --host 127.0.0.1 --port 8000    # API docs at /docs
 streamlit run ui/streamlit_app.py                    # second terminal

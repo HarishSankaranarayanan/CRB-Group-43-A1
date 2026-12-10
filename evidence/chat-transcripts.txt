@@ -1,5 +1,5 @@
 Chat transcripts: Group 43 urban-tree coordinator
-Generated 2026-12-10 19:10 against http://127.0.0.1:8000 (POST /chat)
+Generated 2026-12-10 22:26 against http://127.0.0.1:8000 (POST /chat)
 
 ==============================================================================
 UC1-UC6: Main use cases in one conversation (log, queue, reassign, status, history, work order)
@@ -22,7 +22,7 @@ Bot [SUCCESS]: Tree T-014 moved from ASSIGNED to IN_PROGRESS.
 
 User: Show history for that
 Bot [SUCCESS]: Tree T-014 has 1 history entry:
-    - 2026-12-10 13:40:29: nobody -> Priya by chat user. Reason: Arun moved to storm duty
+    - 2026-12-10 16:56:43: nobody -> Priya by chat user. Reason: Arun moved to storm duty
 
 User: Create a work order for that
 Bot [PENDING_APPROVAL]: Work order for tree T-014 is waiting for supervisor approval because the finding is CRITICAL. No crew has been notified yet.
@@ -114,18 +114,42 @@ Bot [SUCCESS]: Top 3 in the queue:
     3. T-009 (CRITICAL, score 40, ASSIGNED, owner Ravi)
 
 ==============================================================================
+Q1: Read-only questions: counts, a filter, one tree
+==============================================================================
+
+User: How many trees are there?
+Bot [SUCCESS]: There are 12 active tree inspections (2 more finished).
+    By severity: CRITICAL 3, HIGH 3, MEDIUM 4, LOW 2.
+    By status: OPEN 2, ASSIGNED 9, IN_PROGRESS 1. Without an owner: 2.
+    Fix first: T-001 at Aster Lane (score 50).
+
+User: Which trees are critical?
+Bot [SUCCESS]: There are 3 CRITICAL inspections:
+    - T-001 at Aster Lane: CRITICAL, ASSIGNED, owner Arun, score 50
+    - T-005 at Elm Crescent: CRITICAL, ASSIGNED, owner Priya, score 45
+    - T-009 at Iris Boulevard: CRITICAL, ASSIGNED, owner Ravi, score 40
+
+User: Tell me about T-002
+Bot [SUCCESS]: Tree T-002 at Birch Road: HIGH Cracked limb near road, public exposure MEDIUM.
+    Status ASSIGNED, owner Arun.
+    Priority score 35 (HIGH 30 + exposure MEDIUM 5 + 0 days open 0 = 35), number 7 in the queue.
+    Reassigned 2 times.
+
+==============================================================================
 N6: Edge: greeting and an unsupported request
 ==============================================================================
 
 User: hi
-Bot [help]: I coordinate tree inspections. You can say, for example:
-    - Log CRITICAL inspection for T-014 in Sector 7, finding: cracked branch
+Bot [help]: I coordinate tree inspections, to help a city decide which damaged tree to fix first. Every tree has an id like T-001. You can ask, for example:
+    - How many trees are there? / Which trees are critical?
+    - Tell me about T-001
     - Show the priority queue
+    - Log CRITICAL inspection for T-014 in Sector 7, finding: cracked branch
     - Reassign T-014 to Priya because Arun moved to storm duty
     - Mark it in progress / completed
     - Show history for that
     - Create a work order for that
-    Say 'never mind' to drop a half-finished request.
+    'it' and 'that' mean the last tree you named. Say 'never mind' to drop a half-finished request.
 
 User: book a crane
-Bot [fallback]: Could not do that: I can log inspections, show the queue, reassign, update status, show history and create work orders. Nothing was changed.
+Bot [fallback]: Could not do that: I did not understand. I can answer "how many trees are there?" or "tell me about T-001", log inspections, show the queue, reassign, update status, show history and create work orders. Type 'help' for examples. Nothing was changed.

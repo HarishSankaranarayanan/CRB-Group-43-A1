@@ -5,7 +5,7 @@ the commands in the main README ("Reproduce the evidence").
 
 | File | What it shows | How it was produced |
 |---|---|---|
-| `test-results.txt` | Full `pytest -q` run (237 passed) | `python -m pytest -q`, Linux, Python 3.13.18 |
+| `test-results.txt` | Full `pytest -q` run (245 passed) | `python -m pytest -q`, Linux, Python 3.13.18 |
 | `test-results-local-naveen.txt` | Earlier full test run on a member's laptop (macOS, Python 3.13) | `python -m pytest -q` |
 | `chat-transcripts.txt` | UC1-UC6, multi-turn M1-M2, recovery R1, negative N1-N6 through `POST /chat` | `python scripts/chat_transcripts.py` on freshly seeded data |
 | `api-walkthrough.txt` | Every REST endpoint, plus one 404, one 409 and one 422 | `python scripts/api_walkthrough.py` |

@@ -4,7 +4,18 @@ import re
 
 
 _RESET = r"\b(never\s*mind|forget\s+(?:it|that)|start\s+over)\b|^\s*stop\s*$"
-_HELP = r"^\s*(hi|hello|hey|help|what\s+can\s+you\s+do)\b"
+_HELP = (r"^\s*(hi|hello|hey|help)\b|\bwhat\s+can\s+(?:you|i)\s+do\b|\bhow\s+(?:do\s+i|to)\s+use\b"
+         r"|\bwhat\s+is\s+this\b|\bwhat\s+does\s+(?:this|it)\s+do\b|\bhow\s+does\s+(?:this|it)\s+work\b")
+# Questions about one tree ("tell me about T-001", "status of T-002"). Checked
+# before the action intents, but never when the message asks for a status change.
+_TREE_INFO = (r"\btell\s+me\s+about\b|\bdetails?\b|\binfo(?:rmation)?\b|\bstatus\s+of\b"
+              r"|\bscore\s+of\b|\bpriority\s+of\b|\bwho\s+is\s+(?:working\s+on|assigned|handling)\b"
+              r"|\bwhat\s+about\b")
+_STATUS_CHANGE = r"\bmark\b|\bset\b|\bmove\b|\bto\s+(?:in\s+progress|completed?|cancel)"
+# Questions about the whole set ("how many trees", "which trees are critical").
+_OVERVIEW = (r"\bhow\s+many\b|\bsummary\b|\boverview\b|\bstat(?:s|istics)\b|\bcount\b"
+             r"|\b(?:list|show)\s+(?:me\s+)?(?:all|every)\b|\ball\s+(?:the\s+)?(?:trees|inspections)\b"
+             r"|\bwhich\s+(?:trees|inspections)\b")
 
 _CLEAR_INTENTS = (
     ("create_work_order", (r"\bwork\s+order\b",)),
@@ -23,6 +34,11 @@ def detect_intent(text: str, state: dict) -> str:
         return "reset"
     if re.search(_HELP, lowered):
         return "help"
+    has_tree = re.search(r"\bt[- ]?\d+\b", lowered)
+    if has_tree and re.search(_TREE_INFO, lowered) and not re.search(_STATUS_CHANGE, lowered):
+        return "tree_info"
+    if not has_tree and re.search(_OVERVIEW, lowered):
+        return "overview"
     for intent, patterns in _CLEAR_INTENTS:
         if any(re.search(pattern, lowered) for pattern in patterns):
             return intent
