@@ -69,7 +69,7 @@ Decisions taken during review:
    inspection); FAILED gives 404, 409, 422 or 500 depending on `data["error"]`.
 3. **Old draft removed.** Only the old `app/main.py` and `tests/test_api.py`
    imported `app/database.py`; both were rewritten, then it was deleted.
-4. **Prompt 5.3's curl script became `scripts/demo_api.py` (httpx).** curl JSON
+4. **Prompt 5.3's curl script became `scripts/api_walkthrough.py` (httpx).** curl JSON
    quoting differs between PowerShell and Linux; the Python script runs the
    same walk-through on Windows and on Prayogshala.
 5. **Streamlit, not Chainlit:** installing Chainlit would have upgraded our
@@ -80,3 +80,10 @@ Decisions taken during review:
    `T-<number>`), and a message whose tree id it cannot read silently reuses
    the previous tree; answering a clarifying question with a bare value
    ("Lake View Road") does not fill the slot.
+
+## Phase 6: final fix
+Drafted with Claude after a full review of `main`: the Log quick action skips
+only active tree ids and shows its id; refusals name the tree instead of the
+internal id; new evidence scripts and files (`scripts/chat_transcripts.py`);
+README, `CONTRIBUTIONS.md` and the technical report rewritten for the final
+design. I reviewed every change and ran the full test suite (237 passed).

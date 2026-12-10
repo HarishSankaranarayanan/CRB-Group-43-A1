@@ -20,3 +20,12 @@ The following implementation work was assisted by GitHub Copilot using the Phase
 - `pytest tests/test_nlu.py tests/test_dialogue.py tests/test_responses.py -q`: 48 passed
 - `pytest -q`: 153 passed, 2 existing FastAPI deprecation warnings
 - `pytest tests/test_chat_end_to_end.py -q`: 7 skipped because Phase 3 `run_tool` is not implemented in the current branch
+
+## Phase 6: chat fixes (PR #9, `7a668dd`, `1bce334`)
+
+Code from section 2 of the team's final-day plan, which was drafted with an AI
+coding assistant: bare answers fill the asked slot, "never mind" resets a
+pending request, "hi"/"help" lists what the bot can do, and the last tree is
+reused only when the user says "it", "that" or "same". The recovery tests in
+`tests/test_dialogue_recovery.py` came with the plan.
+[Vinothini to confirm: reviewed the code and ran `python -m pytest -q` before committing.]

@@ -28,6 +28,8 @@ OUTCOMES = {
     "clarification": ("violet", "NEEDS A DETAIL", "Answer the question to continue."),
     "asked_for_tree": ("violet", "NEEDS A DETAIL", "Answer the question to continue."),
     "fallback": ("gray", "NOT UNDERSTOOD", "Try one of the quick actions."),
+    "help": ("gray", "HELP", ""),
+    "reset": ("gray", "CANCELLED", "The half-finished request was dropped."),
 }
 
 SEVERITY_ICON = {"CRITICAL": "🔴", "HIGH": "🟠", "MEDIUM": "🟡", "LOW": "🟢"}
@@ -35,9 +37,10 @@ SEVERITY_ICON = {"CRITICAL": "🔴", "HIGH": "🟠", "MEDIUM": "🟡", "LOW": "�
 # Quick actions: (button label, message sent). The first action inserts its
 # tree id when clicked; the other phrasings are sent unchanged.
 QUICK_ACTIONS = [
-    ("Log a CRITICAL tree", None),
+    ("Log CRITICAL {tree}", "Log CRITICAL inspection for {tree} in Sector 7 near the "
+                                     "school, finding: cracked branch over the footpath"),
     ("Show the queue", "Show the priority queue"),
-    ("Reassign T-014", "Reassign T-014 to Priya because Arun moved to storm duty"),
+    ("Assign it to Priya", "Reassign it to Priya because she covers Sector 7"),
     ("Mark it in progress", "Mark it in progress"),
     ("Show its history", "Show history for that"),
     ("Request a work order", "Create a work order for that"),
@@ -78,29 +81,20 @@ def send(message: str):
     })
 
 
-def queue_click(message: str | None, index: int):
-    """Button callback: runs BEFORE the page redraws, so the reply shows at once."""
-    tree_id = None
-    if index == 0:
-        data, error = api("GET", "/queue", params={"limit": 10000})
-        if error or data.get("status") != "SUCCESS":
-            now = datetime.now().strftime("%H:%M")
-            st.session_state.history.append({
-                "role": "assistant",
-                "text": error or data.get("message", "Could not read the active tree queue."),
-                "status": "FAILED",
-                "time": now,
-            })
-            return
-        active_ids = [item["tree_id"] for item in data.get("data", {}).get("items", [])]
-        tree_id = next_demo_tree_id(
-            active_ids,
-            st.session_state.get("next_quick_tree_number", 14),
-        )
-        message = (
-            f"Log CRITICAL inspection for {tree_id} in Sector 7 near the school, "
-            "finding: cracked branch over the footpath"
-        )
+def demo_tree_id() -> str:
+    """The id the Log quick action will use, shown on the button before clicking."""
+    data, error = api("GET", "/queue", params={"limit": 10000})
+    items = [] if error else data.get("data", {}).get("items", [])
+    return next_demo_tree_id([item["tree_id"] for item in items],
+                             st.session_state.get("next_quick_tree_number", 14))
+
+
+def queue_click(message: str, tree_id=None):
+    """Button callback: runs BEFORE the page redraws, so the reply shows at once.
+
+    For the Log action, a successful save moves the session counter past the id
+    just used, so the next click offers the following one.
+    """
     send(message)
     if tree_id and st.session_state.history[-1].get("status") == "SUCCESS":
         st.session_state.next_quick_tree_number = int(tree_id[2:]) + 1
@@ -137,14 +131,19 @@ def show_chat():
 
 
 def show_quick_actions():
-    """A row of buttons that send common messages (they wrap on small screens)."""
+    """A row of buttons that send common messages (they wrap on small screens).
+
+    The Log button shows the tree id it will use. The other buttons say
+    "it"/"that", so they act on the tree just logged or last mentioned.
+    """
     st.caption("Quick actions")
+    tree = demo_tree_id()
     columns = st.columns(3)
     for index, (label, message) in enumerate(QUICK_ACTIONS):
+        message = message.format(tree=tree)
         columns[index % 3].button(
-            label, key=f"qa{index}", on_click=queue_click, args=(message, index),
-            help=message or "Log a CRITICAL inspection with the next demo tree ID",
-            width="stretch")
+            label.format(tree=tree), key=f"qa{index}", on_click=queue_click,
+            args=(message, tree if index == 0 else None), help=message, width="stretch")
 
 
 def show_queue():
@@ -239,7 +238,8 @@ if "history" not in st.session_state:
     st.session_state.history = []
     st.session_state.session_id = None
 
-prompt = st.chat_input("e.g. Reassign T-014 to Priya because Arun moved to storm duty")
+prompt = st.chat_input("Type a request, e.g. Reassign T-014 to Priya because Arun moved "
+                       "to storm duty, or type 'help'")
 if prompt:
     send(prompt)   # before drawing, so the queue below already shows this turn's change
 
