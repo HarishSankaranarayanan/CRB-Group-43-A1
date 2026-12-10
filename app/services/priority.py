@@ -93,18 +93,19 @@ def get_queue(limit: int = 20) -> list[dict]:
     for inspection in repository.list_inspections():
         if inspection["status"] in FINISHED_STATUSES:
             continue
+        days_open = _days_open(inspection["created_at"], now)
         score, explanation = score_inspection(
-            inspection["severity"],
-            inspection["exposure"],
-            _days_open(inspection["created_at"], now),
-        )
+            inspection["severity"], inspection["exposure"], days_open)
         # Copy so we never change the dict the repository gave us.
         item = dict(inspection)
         item["priority_score"] = score
         item["explanation"] = explanation
+        item["days_open"] = days_open
         items.append(item)
 
     # Negative score -> highest first; created_at text in this format sorts
     # the same as time order; id is the final tie-break.
     items.sort(key=lambda i: (-i["priority_score"], i["created_at"], i["id"]))
+    for rank, item in enumerate(items, start=1):
+        item["rank"] = rank   # 1 = fix first; same order the user sees
     return items[:limit]

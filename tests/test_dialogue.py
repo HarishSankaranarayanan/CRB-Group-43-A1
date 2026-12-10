@@ -121,13 +121,13 @@ def test_uc6_work_order_simulated_and_pending(monkeypatch):
     monkeypatch.setattr(dialogue, "run_tool", lambda name, args:
         ToolResult(ExecutionStatus.SIMULATED, "This is a simulation and no real work-order system was contacted."))
     simulated = dialogue.handle_message(None, "Create a work order for T-014")
-    assert simulated["reply"].startswith("Simulation:")
+    assert simulated["reply"].lower().count("simulation") == 1
     assert "simulation" in simulated["reply"].lower()
 
     monkeypatch.setattr(dialogue, "run_tool", lambda name, args:
         ToolResult(ExecutionStatus.PENDING_APPROVAL, "The work order is waiting for supervisor approval; nothing has been sent."))
     pending = dialogue.handle_message(None, "Create a work order for T-014")
-    assert pending["reply"].startswith("Waiting for approval:")
+    assert pending["reply"].lower().count("approval") == 1
     assert "approval" in pending["reply"].lower()
 
 
