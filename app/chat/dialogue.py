@@ -26,6 +26,19 @@ _REQUIRED_SLOTS = {
     "create_work_order": ("tree_id",),
 }
 
+_FREE_TEXT_SLOTS = ("location", "finding", "new_owner", "reason")
+
+HELP_TEXT = (
+    "I coordinate tree inspections. You can say, for example:\n"
+    "- Log CRITICAL inspection for T-014 in Sector 7, finding: cracked branch\n"
+    "- Show the priority queue\n"
+    "- Reassign T-014 to Priya because Arun moved to storm duty\n"
+    "- Mark it in progress / completed\n"
+    "- Show history for that\n"
+    "- Create a work order for that\n"
+    "Say 'never mind' to drop a half-finished request."
+)
+
 
 def _empty_state() -> dict:
     return {"intent": None, "slots": {}, "last_tree_id": None, "last_result": None}
@@ -52,6 +65,23 @@ def _one_missing_detail(intent: str, slots: dict) -> str:
     return ""
 
 
+def _first_missing(intent: str, slots: dict) -> str:
+    """Name of the first required slot that is still empty, or ''."""
+    for name in _REQUIRED_SLOTS.get(intent, ()):
+        if not slots.get(name):
+            return name
+    return ""
+
+
+def _reply_without_tool(session_id, state, reply, label):
+    """Answer without calling a tool: clear the pending request, keep last_tree_id."""
+    state["intent"] = None
+    state["slots"] = {}
+    state["last_result"] = label
+    save_session(session_id, state)
+    return {"session_id": session_id, "reply": reply, "state": state}
+
+
 def handle_message(session_id: str, text: str) -> dict:
     """Handle one turn, preserving only the fixed dialogue state keys."""
     session_id = session_id or str(uuid.uuid4())
@@ -65,11 +95,21 @@ def handle_message(session_id: str, text: str) -> dict:
 
     intent = detect_intent(text, state)
 
+    if intent == "reset":
+        return _reply_without_tool(
+            session_id, state,
+            "Okay, I dropped that request. Nothing was changed.", "reset")
+    if intent == "help":
+        return _reply_without_tool(session_id, state, HELP_TEXT, "help")
+
     if intent == "answer_slot":
         intent = state.get("intent") or "fallback"
         slots = dict(state.get("slots", {}))
+        asked = _first_missing(intent, slots)
         slots.update(extract_slots(text))
-        if intent == "reassign" and not slots.get("reason"):
+        if asked in _FREE_TEXT_SLOTS and not slots.get(asked):
+            slots[asked] = text.strip()
+        if intent == "reassign" and asked == "reason" and not slots.get("reason"):
             slots["reason"] = text.strip()
     else:
         slots = extract_slots(text)
@@ -100,10 +140,6 @@ def handle_message(session_id: str, text: str) -> dict:
             state["last_result"] = "asked_for_tree"
             save_session(session_id, state)
             return {"session_id": session_id, "reply": reply, "state": state}
-
-    if intent in ("reassign", "update_status", "show_history", "create_work_order", "log_inspection"):
-        if not slots.get("tree_id") and state.get("last_tree_id") and intent not in ("log_inspection",):
-            slots["tree_id"] = state["last_tree_id"]
 
     question = _one_missing_detail(intent, slots)
     if question:
