@@ -90,7 +90,7 @@ with 404 (not found), 409 (rule violation), 422 (missing details) or 500.
 ## Test
 
 ```bash
-python -m pytest -q        # 245 tests; each uses its own temporary database
+python -m pytest -q        # 324 tests; each uses its own temporary database
 ```
 
 ## Reproduce the evidence
@@ -101,6 +101,7 @@ With the API running on freshly seeded data:
 python -m pytest -q > evidence/test-results.txt
 python scripts/chat_transcripts.py > evidence/chat-transcripts.txt
 python scripts/api_walkthrough.py > evidence/api-walkthrough.txt
+python scripts/nlu_eval.py > evidence/nlu-eval.txt      # no server needed
 ```
 
 ## Run on BITS Prayogshala
@@ -126,10 +127,9 @@ app/chat/                         nlu, dialogue, responses
 app/api/routes.py, app/main.py    FastAPI app
 ui/                               Streamlit client (talks to the API over HTTP)
 scripts/                          seed, API walkthrough, chat transcripts
-tests/                            245 pytest tests
+tests/                            324 pytest tests (labelled NLU set in tests/data/)
 evidence/                         test output, transcripts, screenshots
 report/                           technical report (Markdown and PDF)
-docs/ai_usage/                    AI-assistance disclosure per member
 ```
 
 ## Links
@@ -142,5 +142,5 @@ docs/ai_usage/                    AI-assistance disclosure per member
 
 An AI coding assistant was used to draft parts of the code, tests and
 documentation from the team's own design and prompts. Every change was
-reviewed, run and tested before it was committed. Details per member are in
-`docs/ai_usage/`.
+reviewed, run and tested before it was committed. One paragraph per member is in
+`CONTRIBUTIONS.md` ("AI assistance").

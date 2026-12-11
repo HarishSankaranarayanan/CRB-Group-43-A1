@@ -29,7 +29,7 @@ both call one tool layer, which calls the business services and an SQLite
 repository. Every action is reported with one of four labels (SUCCESS, SIMULATED,
 FAILED or PENDING_APPROVAL), and the assistant never claims an action it did not
 perform. A Streamlit chat client shows the conversation with a status badge on
-every reply next to the live queue. 245 automated tests pass, covering every use
+every reply next to the live queue. 324 automated tests pass, covering every use
 case, multi-turn context, graceful recovery and negative cases. Phase II will add
 retrieval over maintenance guidelines and an approval-gated work-order tool.
 
@@ -50,7 +50,7 @@ what is most dangerous, and handovers between crews lose the reason why work mov
 (work orders are simulated or wait for approval); there is no login or role
 check; all data is synthetic; English only.
 
-[Insert the faculty approval reference for the Group 43 problem statement.]
+**Approval.** We use the problem statement assigned to Group 43 in Appendix A, with the suggested stack (Python, FastAPI, SQLite) and Phase II extension, without changes; no separate approval for a changed topic was needed.
 
 ## 2. Objectives and requirements
 
@@ -254,7 +254,7 @@ Bot [FAILED]: Could not do that: No inspection was found for tree T-999. Nothing
 
 ## 8. Testing
 
-**Automated tests: 245 passed** (`python -m pytest -q`, `evidence/test-results.txt`).
+**Automated tests: 324 passed** (`python -m pytest -q`, `evidence/test-results.txt`).
 Each test uses its own temporary SQLite file.
 
 | File | Test cases | Covers |
@@ -269,6 +269,7 @@ Each test uses its own temporary SQLite file.
 | test_chat_end_to_end.py | 7 | chat through real tools and database |
 | test_responses.py, test_contracts.py, test_quick_actions.py | 14 | reply wording, contracts, UI tree ids |
 | test_overview_and_lookup.py | 8 | how-many and one-tree questions, help phrasings, unanswered questions |
+| test_nlu_coverage.py | 79 | the 72 labelled messages below, short tree ids, top-N, small talk, score question, no hijack of a pending question |
 
 **Scenario, multi-turn, recovery and negative tests** (actual output from
 `evidence/chat-transcripts.txt`):
@@ -290,6 +291,25 @@ Each test uses its own temporary SQLite file.
 | N4 | Negative | Mark T-012 completed (OPEN) | FAILED, lists allowed moves | "Allowed next statuses: CANCELLED" | Yes |
 | N5 | Negative | Mark T-999 completed | FAILED not found; chat continues | FAILED; next "Show the priority queue" succeeds | Yes |
 | N6 | Edge | hi / book a crane | Help, then safe fallback | Help text; fallback ending "Nothing was changed." | Yes |
+| P1 | Everyday phrasing | Transfer T-004 to Ravi since ... / I found a leaning trunk on T-030 at MG Road, high severity / start work on t30 | Understood without command words | SUCCESS for each; "t30" read as T-030 | Yes |
+
+**NLU evaluation** (`python scripts/nlu_eval.py`, `evidence/nlu-eval.txt`). A
+labelled set of 72 messages (`tests/data/nlu_eval.jsonl`) covers all 13 intents
+in everyday wording ("transfer T-004 to Ravi since...", "T-003 is done", "I found
+a leaning trunk on T-030 at MG Road, high severity", "top 5 priorities") and 89
+labelled slots. The parser before the phrasing-coverage change scored 65.3%
+intent accuracy and 70.8% slot accuracy on it; the current parser scores 100%
+on both. Some of these messages were written while the patterns were extended,
+so this is a development set, not a blind test: it shows the coverage gained and
+guards against regressions, not accuracy on unseen phrasing.
+
+| Intent group | Before | After |
+|---|---|---|
+| Status change (done, close, start work, fixed) | 4 of 10 | 10 of 10 |
+| Reassign (assign, transfer, give, hand over) | 4 of 7 | 7 of 7 |
+| Log inspection in free wording | 6 of 10 | 10 of 10 |
+| History ("why was ... reassigned?") | 2 of 5 | 5 of 5 |
+| Score question and small talk | 0 of 6 | 6 of 6 |
 
 **API walkthrough** (`evidence/api-walkthrough.txt`): all seven endpoints return
 the expected codes, plus one 404 (unknown tree), one 409 (disallowed status
@@ -302,8 +322,9 @@ move) and one 422 (missing fields).
 
 ## 9. Limitations
 
-* The NLU is rule-based: tree ids must look like `T-014`, and phrasing outside
-  the supported patterns falls back to a help message.
+* The NLU is rule-based. It reads `T-014`, `t14` and `tree 14`, and its 100%
+  score is on a development set; phrasing outside the patterns still falls back
+  to a help message, and one message carries one request.
 * Exposure is inferred from a short list of place words; other places default
   to the tool's LOW exposure unless the user states it.
 * Work orders are simulated or wait for approval; no approval step or real
@@ -328,7 +349,7 @@ Full matrix with commits, authorship notes and video timestamps: `CONTRIBUTIONS.
 
 | Member | Module | Main pull requests | Video segment |
 |---|---|---|---|
-| S Harish Sankaranarayanan | M4 contracts, tools, API, UI | #1, #5, #6, final fix | [hh:mm-hh:mm] |
+| S Harish Sankaranarayanan | M4 contracts, tools, API, UI | #1, #5, #6, #11, #12, phrasing coverage | [hh:mm-hh:mm] |
 | Naveen Kaviraj A. | M1 data layer | #2, #10 | [hh:mm-hh:mm] |
 | Shanmugasundaram M. | M2 services | #3, #8 | [hh:mm-hh:mm] |
 | Vinothini A. | M3 conversation manager | #4, #9 | [hh:mm-hh:mm] |
@@ -341,7 +362,8 @@ cd CRB-Group-43-A1
 python -m venv .venv
 source .venv/bin/activate          # Windows PowerShell: .venv\Scripts\Activate.ps1
 pip install -r requirements.txt -r requirements-ui.txt
-python -m pytest -q                                  # 245 passed
+python -m pytest -q                                  # 324 passed
+python scripts/nlu_eval.py                           # NLU accuracy on the labelled set
 python scripts/seed.py --reset
 uvicorn app.main:app --host 127.0.0.1 --port 8000    # API docs at /docs
 streamlit run ui/streamlit_app.py                    # second terminal
@@ -363,9 +385,10 @@ Python 3.10 or newer; no API keys; optional `DATABASE_PATH` in `.env.example`.
 
 ## 14. AI assistance disclosure
 
-AI coding assistants were used to draft parts of the code, tests and
-documentation from the team's own design, fixed interfaces and prompts. Every
-change was reviewed, run against the full test suite and committed by a team
-member; each member can explain the module they own. Prompts and details per
-member are in `docs/ai_usage/`, and `CONTRIBUTIONS.md` records where a commit's
-account and its author differ.
+**S Harish Sankaranarayanan (M4: contracts, tool layer, API, UI).** I used an AI coding assistant inside the repository to help draft parts of the code, tests and documentation for my module and for the integration pull requests (PR #1, #5, #6, #11, #12 and the phrasing-coverage PR), working from the prompts and fixed interfaces in our team plan. I reviewed every change, made the design decisions (the `run_tool` error types, the `to_response` HTTP mapping, Streamlit instead of Chainlit), ran the full test suite before each merge, and can explain and re-run all of it.
+
+**Naveen Kaviraj A. (M1: data layer).** I took AI assistance for parts of the code and tests of the data layer (PR #2 and PR #10: schema, repository, seed script, the `get_inspection` fix and the quick-action tree ids), working from the prompts and interfaces in our team plan. I reviewed the output, ran `python -m pytest -q` before each commit, produced the test evidence on my own machine, and can explain and re-run the schema, the partial unique index, the repository functions and the seed script.
+
+**Shanmugasundaram M. (M2: priority and reassignment services).** The code for my module (PR #3 and PR #8) was drafted with AI assistance from the prompts in our team plan while I was unavailable (see `CONTRIBUTIONS.md`, note 1). I reviewed it, ran the tests, and can explain and re-run `score_inspection`, `get_queue`, `ALLOWED_MOVES`, `reassign` and `change_status`.
+
+**Vinothini A. (M3: conversation manager).** I used GitHub Copilot to help draft parts of the code and tests of the conversation manager (PR #4 and PR #9: `nlu.py`, `dialogue.py`, `responses.py` and their tests), working from the Phase 4 prompts and fixed interfaces in our team plan. I reviewed the output, fixed the parser and clarification failures I found, ran `python -m pytest -q` before committing, and can explain and re-run intent detection, slot filling, dialogue state and recovery.
