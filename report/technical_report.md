@@ -13,7 +13,7 @@ subtitle: "Conversational AI · Assignment 1 Phase I · Technical report · Grou
 | Vinothini A. | 2025ab05176 | M3: conversation manager (NLU, dialogue state, replies) |
 
 Repository: <https://github.com/HarishSankaranarayanan/CRB-Group-43-A1> (tag `assignment-1`) ·
-Video: see `STREAM_LINK.txt`
+Video: [Group 43 recording (Microsoft Stream)](https://wilpbitspilaniacin0-my.sharepoint.com/:v:/g/personal/2025aa05031_wilp_bits-pilani_ac_in/IQA1XkJ7QnVfRpsyBf16mpyeATpY-0vdL00aT1s06i8X6LA?nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJPbmVEcml2ZUZvckJ1c2luZXNzIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXciLCJyZWZlcnJhbFZpZXciOiJNeUZpbGVzTGlua0NvcHkifX0&e=DwQ5of), also in `STREAM_LINK.txt`
 
 ## Abstract
 
@@ -291,7 +291,7 @@ Each test uses its own temporary SQLite file.
 | N4 | Negative | Mark T-012 completed (OPEN) | FAILED, lists allowed moves | "Allowed next statuses: CANCELLED" | Yes |
 | N5 | Negative | Mark T-999 completed | FAILED not found; chat continues | FAILED; next "Show the priority queue" succeeds | Yes |
 | N6 | Edge | hi / book a crane | Help, then safe fallback | Help text; fallback ending "Nothing was changed." | Yes |
-| P1 | Everyday phrasing | Transfer T-004 to Ravi since ... / I found a leaning trunk on T-030 at MG Road, high severity / start work on t30 | Understood without command words | SUCCESS for each; "t30" read as T-030 | Yes |
+| P1 | Everyday wording | Transfer T-004 to Ravi since ... / I found a leaning trunk on T-030 ... / start work on t30 | Understood | SUCCESS each; "t30" is T-030 | Yes |
 
 **NLU evaluation** (`python scripts/nlu_eval.py`, `evidence/nlu-eval.txt`). A
 labelled set of 72 messages (`tests/data/nlu_eval.jsonl`) covers all 13 intents
@@ -315,10 +315,16 @@ guards against regressions, not accuracy on unseen phrasing.
 the expected codes, plus one 404 (unknown tree), one 409 (disallowed status
 move) and one 422 (missing fields).
 
-**BITS Prayogshala.** [Insert the screenshots of the Prayogshala run here:
-`python -m pytest -q`, `python scripts/seed.py --reset`, server start and
-`python scripts/api_walkthrough.py`, each showing the login and date. Files:
-`evidence/screenshots/prayogshala-*.png`.]
+**BITS Prayogshala.** On 11 Dec 2026 we cloned `main` into a Prayogshala
+JupyterLab workspace (Python 3.12), installed `requirements.txt` and
+`requirements-ui.txt`, and ran the suite, the seed, the API and the Streamlit
+UI there. All 324 tests passed in 1.45 s; the seed created the 12 demo
+inspections; uvicorn served `/chat` and `/queue` with 200 responses; and the UI,
+opened through the JupyterLab proxy on port 8501, answered "How many trees are
+there?" and the T-014 reassignment from the demo. The full screenshots are in
+`evidence/screenshots/prayogshala-*.png`.
+
+![BITS Prayogshala run: tests, seed and API server, Streamlit start, and the UI answering through the proxy.](figures/prayogshala.png)
 
 ## 9. Limitations
 
@@ -349,10 +355,10 @@ Full matrix with commits, authorship notes and video timestamps: `CONTRIBUTIONS.
 
 | Member | Module | Main pull requests | Video segment |
 |---|---|---|---|
-| S Harish Sankaranarayanan | M4 contracts, tools, API, UI | #1, #5, #6, #11, #12, phrasing coverage | [hh:mm-hh:mm] |
-| Naveen Kaviraj A. | M1 data layer | #2, #10 | [hh:mm-hh:mm] |
-| Shanmugasundaram M. | M2 services | #3, #8 | [hh:mm-hh:mm] |
-| Vinothini A. | M3 conversation manager | #4, #9 | [hh:mm-hh:mm] |
+| S Harish Sankaranarayanan | M4 contracts, tools, API, UI | #1, #5, #6, #11, #12, phrasing coverage | 00:00–01:20, 02:30–03:30, 13:30–22:10 |
+| Naveen Kaviraj A. | M1 data layer | #2, #10 | 03:30–07:30, 24:45–26:00 |
+| Shanmugasundaram M. | M2 services | #3, #8 | 07:30–11:30, 26:00–27:00 |
+| Vinothini A. | M3 conversation manager | #4, #9 | 01:20–02:30, 11:30–13:30, 22:10–24:45 |
 
 ## 12. Reproduction
 
@@ -376,7 +382,7 @@ Python 3.10 or newer; no API keys; optional `DATABASE_PATH` in `.env.example`.
 ## 13. Links and references
 
 * Repository: <https://github.com/HarishSankaranarayanan/CRB-Group-43-A1>, tag `assignment-1`
-* Video: `STREAM_LINK.txt`
+* Video: [Group 43 recording (Microsoft Stream)](https://wilpbitspilaniacin0-my.sharepoint.com/:v:/g/personal/2025aa05031_wilp_bits-pilani_ac_in/IQA1XkJ7QnVfRpsyBf16mpyeATpY-0vdL00aT1s06i8X6LA?nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJPbmVEcml2ZUZvckJ1c2luZXNzIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXciLCJyZWZlcnJhbFZpZXciOiJNeUZpbGVzTGlua0NvcHkifX0&e=DwQ5of), also in `STREAM_LINK.txt`
 * FastAPI documentation: <https://fastapi.tiangolo.com>
 * SQLite partial indexes: <https://www.sqlite.org/partialindex.html>
 * Pydantic: <https://docs.pydantic.dev>

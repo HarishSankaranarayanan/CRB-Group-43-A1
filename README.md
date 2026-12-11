@@ -114,7 +114,11 @@ python -m pytest -q
 python scripts/seed.py --reset
 uvicorn app.main:app --host 127.0.0.1 --port 8000 &
 python scripts/api_walkthrough.py
+pip install -r requirements-ui.txt
+streamlit run ui/streamlit_app.py    # open it through the JupyterLab proxy: <lab URL>/proxy/8501/
 ```
+
+Screenshots of this run are in `evidence/screenshots/prayogshala-*.png`.
 
 ## Repository layout
 
@@ -122,7 +126,7 @@ python scripts/api_walkthrough.py
 app/contracts.py, app/config.py   shared types and settings
 app/db/                           schema and repository (SQLite)
 app/services/                     priority and reassignment rules
-app/tools/registry.py             run_tool and the six tools
+app/tools/registry.py             run_tool and the eight tools
 app/chat/                         nlu, dialogue, responses
 app/api/routes.py, app/main.py    FastAPI app
 ui/                               Streamlit client (talks to the API over HTTP)
@@ -135,7 +139,7 @@ report/                           technical report (Markdown and PDF)
 ## Links
 
 * Repository: https://github.com/HarishSankaranarayanan/CRB-Group-43-A1 (tag `assignment-1`)
-* Video: see `STREAM_LINK.txt`
+* Video: [Group 43 recording (Microsoft Stream)](https://wilpbitspilaniacin0-my.sharepoint.com/:v:/g/personal/2025aa05031_wilp_bits-pilani_ac_in/IQA1XkJ7QnVfRpsyBf16mpyeATpY-0vdL00aT1s06i8X6LA?nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJPbmVEcml2ZUZvckJ1c2luZXNzIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXciLCJyZWZlcnJhbFZpZXciOiJNeUZpbGVzTGlua0NvcHkifX0&e=DwQ5of) (BITS sign-in; also in `STREAM_LINK.txt`)
 * Contribution matrix: `CONTRIBUTIONS.md`
 
 ## AI assistance

@@ -1,3 +1,7 @@
-[Replace with working institutional Microsoft Stream link]
+Group 43 · Conversational AI Assignment 1 Phase I · video recording
 
-The link must be available to faculty, and the 12–20 minute screen-and-voice recording must identify all four members and match this repository and report.
+https://wilpbitspilaniacin0-my.sharepoint.com/:v:/g/personal/2025aa05031_wilp_bits-pilani_ac_in/IQA1XkJ7QnVfRpsyBf16mpyeATpY-0vdL00aT1s06i8X6LA?nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJPbmVEcml2ZUZvckJ1c2luZXNzIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXciLCJyZWZlcnJhbFZpZXciOiJNeUZpbGVzTGlua0NvcHkifX0&e=DwQ5of
+
+Microsoft Teams recording, stored in OneDrive and played in Microsoft Stream.
+Sign in with a BITS WILP account to watch. All four members present their own
+modules; speaker segments are listed in CONTRIBUTIONS.md.
