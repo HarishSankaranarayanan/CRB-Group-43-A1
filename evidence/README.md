@@ -13,4 +13,4 @@ the commands in the main README ("Reproduce the evidence").
 | `screenshots/local-01-ui-welcome.png` | Streamlit UI on seeded data | local run |
 | `screenshots/local-02-ui-use-cases.png` | Log, reassign, status, work order, history lookup | local run |
 | `screenshots/local-03-ui-recovery-and-error.png` | "never mind" recovery and an unknown-tree error | local run |
-| `screenshots/prayogshala-*.png` | **To add:** tests, seed, server start and API walkthrough on BITS Prayogshala | see README, "Run on BITS Prayogshala" |
+| `screenshots/prayogshala-*.png` | BITS Prayogshala run on 11 Dec 2026: 01 tests (324 passed), 02 seed and API server, 03 Streamlit start, 04 first-visit UI, 05 reassignment, 06 "how many trees" | see README, "Run on BITS Prayogshala" |
