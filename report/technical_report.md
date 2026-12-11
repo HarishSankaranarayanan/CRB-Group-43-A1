@@ -7,7 +7,7 @@ subtitle: "Conversational AI · Assignment 1 Phase I · Technical report · Grou
 
 | Member | ID | Module owned |
 |---|---|---|
-| S Harish Sankaranarayanan | 2025aa05227 | M4: contracts, tool layer, REST API, Streamlit UI |
+| S Harish Sankaranarayanan (coordinator) | 2025aa05227 | M4: contracts, tool layer, REST API, Streamlit UI |
 | Naveen Kaviraj A. | 2025aa05031 | M1: data layer (schema, repository, seed data) |
 | Shanmugasundaram M. | 2025aa05346 | M2: priority scoring and reassignment services |
 | Vinothini A. | 2025ab05176 | M3: conversation manager (NLU, dialogue state, replies) |
@@ -254,6 +254,18 @@ Bot [FAILED]: Could not do that: No inspection was found for tree T-999. Nothing
 
 ## 8. Testing
 
+**Evaluation metrics and why we chose them.** The system has no trained model;
+its risks are wrong understanding, wrong state, and a reply that claims more
+than happened. We therefore measure:
+
+| Metric | Why it fits this application | How measured | Result |
+|---|---|---|---|
+| Scenario task success | A supervisor must get the right queue, owner and reason | Expected vs actual for 16 scenario, multi-turn, recovery, negative and phrasing tests (table below) | 16 of 16 |
+| Status honesty | The brief forbids claiming success that did not happen | Tests assert FAILED, SIMULATED and PENDING_APPROVAL wording for every tool; a work order never returns SUCCESS | All pass |
+| Intent accuracy, slot accuracy | Rule-based parsing is the main failure mode | `scripts/nlu_eval.py` on 72 labelled messages (development set) | 100%, 100% (was 65.3%, 70.8%) |
+| Clarification cost | Each missing detail should cost one question, and nothing given is asked again | Turns in M1 and M2 | One question per missing slot; no repeats |
+| Robustness | Bad input must not crash the app or change data | Negative tests N1 to N6 and the 404/409/422 API cases | No crash; "Nothing was changed" |
+
 **Automated tests: 324 passed** (`python -m pytest -q`, `evidence/test-results.txt`).
 Each test uses its own temporary SQLite file.
 
@@ -292,6 +304,16 @@ Each test uses its own temporary SQLite file.
 | N5 | Negative | Mark T-999 completed | FAILED not found; chat continues | FAILED; next "Show the priority queue" succeeds | Yes |
 | N6 | Edge | hi / book a crane | Help, then safe fallback | Help text; fallback ending "Nothing was changed." | Yes |
 | P1 | Everyday wording | Transfer T-004 to Ravi since ... / I found a leaning trunk on T-030 ... / start work on t30 | Understood | SUCCESS each; "t30" is T-030 | Yes |
+
+**Conversational quality.** Each behaviour the brief lists, with the test or transcript that shows it:
+
+| Behaviour | Evidence |
+|---|---|
+| Handles an ambiguous request | N1: "Reassign it to Priya" with no tree yet asks "Which tree should I use?" |
+| Asks an appropriate clarification question | M1 asks only for the missing reason; M2 asks location, severity and finding one at a time |
+| Keeps context across turns | S4 and S5: "Mark it in progress" and "Show history for that" use T-014 from earlier turns |
+| Does not ask again for information already given | M2: tree id given in turn 1 is never asked again; a bare answer fills only the slot that was asked |
+| Responds properly when it cannot help | N6: "book a crane" gets a fallback that says nothing was changed; a work order stays PENDING_APPROVAL; an unknown tree is FAILED |
 
 **NLU evaluation** (`python scripts/nlu_eval.py`, `evidence/nlu-eval.txt`). A
 labelled set of 72 messages (`tests/data/nlu_eval.jsonl`) covers all 13 intents
@@ -351,14 +373,14 @@ there?" and the T-014 reassignment from the demo. The full screenshots are in
 
 ## 11. Contribution matrix
 
-Full matrix with commits, authorship notes and video timestamps: `CONTRIBUTIONS.md`.
+Full matrix with files, functions, commits, challenges and authorship notes: `CONTRIBUTIONS.md`.
 
-| Member | Module | Main pull requests | Video segment |
-|---|---|---|---|
-| S Harish Sankaranarayanan | M4 contracts, tools, API, UI | #1, #5, #6, #11, #12, phrasing coverage | 00:00–01:20, 02:30–03:30, 13:30–22:10 |
-| Naveen Kaviraj A. | M1 data layer | #2, #10 | 03:30–07:30, 24:45–26:00 |
-| Shanmugasundaram M. | M2 services | #3, #8 | 07:30–11:30, 26:00–27:00 |
-| Vinothini A. | M3 conversation manager | #4, #9 | 01:20–02:30, 11:30–13:30, 22:10–24:45 |
+| Member | Registration No. | Technical contribution | Video timestamp | Demonstrated component | Repository evidence |
+|---|---|---|---|---|---|
+| S Harish Sankaranarayanan | 2025aa05227 | M4: contracts, tool layer, REST API, UI | 00:00–01:20, 02:30–03:30, 13:30–22:10 | Architecture; live chat demo; challenge and fix; tool layer and `run_tool` | `app/contracts.py`, `app/tools/registry.py`, `app/api/routes.py`, `ui/`; PR #1, #5, #6, #11–#14 |
+| Naveen Kaviraj A. | 2025aa05031 | M1: data layer | 03:30–07:30, 24:45–26:00 | Schema and repository; `seed.py --reset` run; `pytest` run | `app/db/schema.py`, `app/db/repository.py`, `scripts/seed.py`; PR #2, #10 |
+| Shanmugasundaram M. | 2025aa05346 | M2: priority and reassignment services | 07:30–11:30, 26:00–27:00 | Score formula, queue order, status rules; challenge and fix; limits | `app/services/priority.py`, `app/services/reassignment.py`; PR #3, #8 |
+| Vinothini A. | 2025ab05176 | M3: conversation manager | 01:20–02:30, 11:30–13:30, 22:10–24:45 | NLU and dialogue state; REST API 404 in Swagger; UI tour | `app/chat/nlu.py`, `app/chat/dialogue.py`, `app/chat/responses.py`; PR #4, #9 |
 
 ## 12. Reproduction
 
@@ -378,6 +400,16 @@ python scripts/api_walkthrough.py > evidence/api-walkthrough.txt
 ```
 
 Python 3.10 or newer; no API keys; optional `DATABASE_PATH` in `.env.example`.
+
+**Reproducibility details.** No machine-learning model, quantization or
+inference framework is used: intent and slot handling is rule-based, so the
+same input always gives the same output. Library versions are pinned in
+`requirements.txt` (FastAPI 0.115.12, uvicorn 0.34.2, Pydantic 2.11.4,
+pytest 8.3.5, httpx 0.28.1); the UI was run with Streamlit 1.68.0. The suite
+passed on Python 3.12 (BITS Prayogshala), 3.13 (Linux and macOS) and 3.10
+(Windows). Evidence files are regenerated with the commands above on a freshly
+seeded database; NLU metrics come from one deterministic run of
+`scripts/nlu_eval.py`.
 
 ## 13. Links and references
 
