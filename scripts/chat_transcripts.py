@@ -63,6 +63,16 @@ SCENARIOS = [
         "Which trees are critical?",
         "Tell me about T-002",
     ]),
+    ("P1", "Varied phrasing: the same tasks in everyday words", [
+        "Show me the top 5 priorities",
+        "Transfer T-004 to Ravi since Arun is on leave",
+        "I found a leaning trunk on T-030 at MG Road, high severity",
+        "assign it to Priya because she covers MG Road",
+        "start work on t30",
+        "why was T-004 reassigned?",
+        "how is the score calculated?",
+        "thanks",
+    ]),
     ("N6", "Edge: greeting and an unsupported request", [
         "hi",
         "book a crane",

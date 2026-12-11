@@ -1,5 +1,5 @@
 Chat transcripts: Group 43 urban-tree coordinator
-Generated 2026-12-10 22:26 against http://127.0.0.1:8000 (POST /chat)
+Generated 2026-12-11 09:33 against http://127.0.0.1:8000 (POST /chat)
 
 ==============================================================================
 UC1-UC6: Main use cases in one conversation (log, queue, reassign, status, history, work order)
@@ -22,7 +22,7 @@ Bot [SUCCESS]: Tree T-014 moved from ASSIGNED to IN_PROGRESS.
 
 User: Show history for that
 Bot [SUCCESS]: Tree T-014 has 1 history entry:
-    - 2026-12-10 16:56:43: nobody -> Priya by chat user. Reason: Arun moved to storm duty
+    - 2026-12-11 04:03:11: nobody -> Priya by chat user. Reason: Arun moved to storm duty
 
 User: Create a work order for that
 Bot [PENDING_APPROVAL]: Work order for tree T-014 is waiting for supervisor approval because the finding is CRITICAL. No crew has been notified yet.
@@ -134,6 +134,44 @@ Bot [SUCCESS]: Tree T-002 at Birch Road: HIGH Cracked limb near road, public exp
     Status ASSIGNED, owner Arun.
     Priority score 35 (HIGH 30 + exposure MEDIUM 5 + 0 days open 0 = 35), number 7 in the queue.
     Reassigned 2 times.
+
+==============================================================================
+P1: Varied phrasing: the same tasks in everyday words
+==============================================================================
+
+User: Show me the top 5 priorities
+Bot [SUCCESS]: Top 5 in the queue:
+    1. T-001 (CRITICAL, score 50, ASSIGNED, owner Arun)
+    2. T-005 (CRITICAL, score 45, ASSIGNED, owner Priya)
+    3. T-009 (CRITICAL, score 40, ASSIGNED, owner Ravi)
+    4. T-010 (HIGH, score 40, ASSIGNED, owner Arun)
+    5. T-007 (MEDIUM, score 36, ASSIGNED, owner Arun)
+
+User: Transfer T-004 to Ravi since Arun is on leave
+Bot [SUCCESS]: Reassigned tree T-004 from Arun to Ravi. Reason: Arun is on leave. Status is now ASSIGNED.
+
+User: I found a leaning trunk on T-030 at MG Road, high severity
+Bot [SUCCESS]: Saved inspection for tree T-030 (HIGH, exposure HIGH, not assigned yet). Priority score 40: HIGH 30 + exposure HIGH 10 + 0 days open 0 = 40. It is number 5 in the queue.
+
+User: assign it to Priya because she covers MG Road
+Bot [SUCCESS]: Reassigned tree T-030 from nobody to Priya. Reason: she covers MG Road. Status is now ASSIGNED.
+
+User: start work on t30
+Bot [SUCCESS]: Tree T-030 moved from ASSIGNED to IN_PROGRESS.
+
+User: why was T-004 reassigned?
+Bot [SUCCESS]: Tree T-004 has 1 history entry:
+    - 2026-12-11 04:03:11: Arun -> Ravi by chat user. Reason: Arun is on leave
+
+User: how is the score calculated?
+Bot [help]: Each active inspection gets a priority score, and the highest score is fixed first:
+    - Severity: CRITICAL 40, HIGH 30, MEDIUM 20, LOW 10
+    - Public exposure: HIGH 10 (road, footpath, school, playground), MEDIUM 5 (park path, garden), LOW 0
+    - Waiting time: 1 point for every 2 days open, at most 10
+    Ties go to the older inspection. Ask "tell me about T-001" to see one tree's score.
+
+User: thanks
+Bot [help]: You're welcome. Ask me about any tree, or type 'help' for examples.
 
 ==============================================================================
 N6: Edge: greeting and an unsupported request

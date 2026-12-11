@@ -1,4 +1,4 @@
-API walkthrough on http://127.0.0.1:8000 with tree T-10029
+API walkthrough on http://127.0.0.1:8000 with tree T-61791
 
 >>> GET /
 <<< HTTP 200
@@ -8,15 +8,15 @@ API walkthrough on http://127.0.0.1:8000 with tree T-10029
   "docs": "/docs"
 }
 
->>> POST /inspections  {"tree_id": "T-10029", "location": "Lake View Road", "finding": "split trunk", "severity": "CRITICAL", "exposure": "HIGH", "assigned_to": "Arun"}
+>>> POST /inspections  {"tree_id": "T-61791", "location": "Lake View Road", "finding": "split trunk", "severity": "CRITICAL", "exposure": "HIGH", "assigned_to": "Arun"}
 <<< HTTP 201
 {
   "status": "SUCCESS",
-  "message": "Saved inspection for tree T-10029 (CRITICAL, exposure HIGH, assigned to Arun). Priority score 50: CRITICAL 40 + exposure HIGH 10 + 0 days open 0 = 50. It is number 2 in the queue.",
+  "message": "Saved inspection for tree T-61791 (CRITICAL, exposure HIGH, assigned to Arun). Priority score 50: CRITICAL 40 + exposure HIGH 10 + 0 days open 0 = 50. It is number 2 in the queue.",
   "data": {
     "inspection": {
-      "id": 15,
-      "tree_id": "T-10029",
+      "id": 16,
+      "tree_id": "T-61791",
       "location": "Lake View Road",
       "species": null,
       "finding": "split trunk",
@@ -25,8 +25,8 @@ API walkthrough on http://127.0.0.1:8000 with tree T-10029
       "status": "ASSIGNED",
       "assigned_to": "Arun",
       "notes": null,
-      "created_at": "2026-12-10 13:40:29",
-      "updated_at": "2026-12-10 13:40:29"
+      "created_at": "2026-12-11 04:03:11",
+      "updated_at": "2026-12-11 04:03:11"
     },
     "priority_score": 50,
     "explanation": "CRITICAL 40 + exposure HIGH 10 + 0 days open 0 = 50",
@@ -38,7 +38,7 @@ API walkthrough on http://127.0.0.1:8000 with tree T-10029
 <<< HTTP 200
 {
   "status": "SUCCESS",
-  "message": "Top 3 in the queue:\n1. T-001 (CRITICAL, score 50, ASSIGNED, owner Arun)\n2. T-10029 (CRITICAL, score 50, ASSIGNED, owner Arun)\n3. T-005 (CRITICAL, score 45, ASSIGNED, owner Priya)",
+  "message": "Top 3 in the queue:\n1. T-001 (CRITICAL, score 50, ASSIGNED, owner Arun)\n2. T-61791 (CRITICAL, score 50, ASSIGNED, owner Arun)\n3. T-005 (CRITICAL, score 45, ASSIGNED, owner Priya)",
   "data": {
     "items": [
       {
@@ -52,16 +52,16 @@ API walkthrough on http://127.0.0.1:8000 with tree T-10029
         "status": "ASSIGNED",
         "assigned_to": "Arun",
         "notes": "Synthetic seed inspection for development only.",
-        "created_at": "2026-12-10 13:40:26",
-        "updated_at": "2026-12-10 13:40:26",
+        "created_at": "2026-12-11 04:03:08",
+        "updated_at": "2026-12-11 04:03:08",
         "priority_score": 50,
         "explanation": "CRITICAL 40 + exposure HIGH 10 + 0 days open 0 = 50",
         "days_open": 0,
         "rank": 1
       },
       {
-        "id": 15,
-        "tree_id": "T-10029",
+        "id": 16,
+        "tree_id": "T-61791",
         "location": "Lake View Road",
         "species": null,
         "finding": "split trunk",
@@ -70,8 +70,8 @@ API walkthrough on http://127.0.0.1:8000 with tree T-10029
         "status": "ASSIGNED",
         "assigned_to": "Arun",
         "notes": null,
-        "created_at": "2026-12-10 13:40:29",
-        "updated_at": "2026-12-10 13:40:29",
+        "created_at": "2026-12-11 04:03:11",
+        "updated_at": "2026-12-11 04:03:11",
         "priority_score": 50,
         "explanation": "CRITICAL 40 + exposure HIGH 10 + 0 days open 0 = 50",
         "days_open": 0,
@@ -88,8 +88,8 @@ API walkthrough on http://127.0.0.1:8000 with tree T-10029
         "status": "ASSIGNED",
         "assigned_to": "Priya",
         "notes": "Synthetic seed inspection for development only.",
-        "created_at": "2026-12-10 13:40:26",
-        "updated_at": "2026-12-10 13:40:26",
+        "created_at": "2026-12-11 04:03:08",
+        "updated_at": "2026-12-11 04:03:08",
         "priority_score": 45,
         "explanation": "CRITICAL 40 + exposure MEDIUM 5 + 0 days open 0 = 45",
         "days_open": 0,
@@ -99,15 +99,15 @@ API walkthrough on http://127.0.0.1:8000 with tree T-10029
   }
 }
 
->>> PATCH /inspections/T-10029/reassign  {"new_owner": "Priya", "reason": "Arun moved to storm duty"}
+>>> PATCH /inspections/T-61791/reassign  {"new_owner": "Priya", "reason": "Arun moved to storm duty"}
 <<< HTTP 200
 {
   "status": "SUCCESS",
-  "message": "Reassigned tree T-10029 from Arun to Priya. Reason: Arun moved to storm duty. Status is now ASSIGNED.",
+  "message": "Reassigned tree T-61791 from Arun to Priya. Reason: Arun moved to storm duty. Status is now ASSIGNED.",
   "data": {
     "inspection": {
-      "id": 15,
-      "tree_id": "T-10029",
+      "id": 16,
+      "tree_id": "T-61791",
       "location": "Lake View Road",
       "species": null,
       "finding": "split trunk",
@@ -116,21 +116,21 @@ API walkthrough on http://127.0.0.1:8000 with tree T-10029
       "status": "ASSIGNED",
       "assigned_to": "Priya",
       "notes": null,
-      "created_at": "2026-12-10 13:40:29",
-      "updated_at": "2026-12-10 13:40:29"
+      "created_at": "2026-12-11 04:03:11",
+      "updated_at": "2026-12-11 04:03:11"
     }
   }
 }
 
->>> PATCH /inspections/T-10029/status  {"status": "IN_PROGRESS"}
+>>> PATCH /inspections/T-61791/status  {"status": "IN_PROGRESS"}
 <<< HTTP 200
 {
   "status": "SUCCESS",
-  "message": "Tree T-10029 moved from ASSIGNED to IN_PROGRESS.",
+  "message": "Tree T-61791 moved from ASSIGNED to IN_PROGRESS.",
   "data": {
     "inspection": {
-      "id": 15,
-      "tree_id": "T-10029",
+      "id": 16,
+      "tree_id": "T-61791",
       "location": "Lake View Road",
       "species": null,
       "finding": "split trunk",
@@ -139,21 +139,21 @@ API walkthrough on http://127.0.0.1:8000 with tree T-10029
       "status": "IN_PROGRESS",
       "assigned_to": "Priya",
       "notes": null,
-      "created_at": "2026-12-10 13:40:29",
-      "updated_at": "2026-12-10 13:40:29"
+      "created_at": "2026-12-11 04:03:11",
+      "updated_at": "2026-12-11 04:03:11"
     }
   }
 }
 
->>> GET /inspections/T-10029/history
+>>> GET /inspections/T-61791/history
 <<< HTTP 200
 {
   "status": "SUCCESS",
-  "message": "Tree T-10029 has 1 history entry:\n- 2026-12-10 13:40:29: Arun -> Priya by chat user. Reason: Arun moved to storm duty",
+  "message": "Tree T-61791 has 1 history entry:\n- 2026-12-11 04:03:11: Arun -> Priya by chat user. Reason: Arun moved to storm duty",
   "data": {
     "inspection": {
-      "id": 15,
-      "tree_id": "T-10029",
+      "id": 16,
+      "tree_id": "T-61791",
       "location": "Lake View Road",
       "species": null,
       "finding": "split trunk",
@@ -162,35 +162,35 @@ API walkthrough on http://127.0.0.1:8000 with tree T-10029
       "status": "IN_PROGRESS",
       "assigned_to": "Priya",
       "notes": null,
-      "created_at": "2026-12-10 13:40:29",
-      "updated_at": "2026-12-10 13:40:29"
+      "created_at": "2026-12-11 04:03:11",
+      "updated_at": "2026-12-11 04:03:11"
     },
     "history": [
       {
-        "id": 4,
-        "inspection_id": 15,
+        "id": 6,
+        "inspection_id": 16,
         "previous_owner": "Arun",
         "new_owner": "Priya",
         "reason": "Arun moved to storm duty",
         "reassigned_by": "chat user",
-        "created_at": "2026-12-10 13:40:29"
+        "created_at": "2026-12-11 04:03:11"
       }
     ]
   }
 }
 
->>> POST /work-orders  {"tree_id": "T-10029"}
+>>> POST /work-orders  {"tree_id": "T-61791"}
 <<< HTTP 200
 {
   "status": "PENDING_APPROVAL",
-  "message": "Work order for tree T-10029 is waiting for supervisor approval because the finding is CRITICAL. No crew has been notified yet.",
+  "message": "Work order for tree T-61791 is waiting for supervisor approval because the finding is CRITICAL. No crew has been notified yet.",
   "data": {
     "work_order": {
       "id": 3,
-      "inspection_id": 15,
+      "inspection_id": 16,
       "status": "PENDING_APPROVAL",
       "note": "CRITICAL finding: needs supervisor approval before dispatch.",
-      "created_at": "2026-12-10 13:40:29"
+      "created_at": "2026-12-11 04:03:11"
     }
   }
 }
@@ -207,17 +207,17 @@ API walkthrough on http://127.0.0.1:8000 with tree T-10029
   }
 }
 
->>> PATCH /inspections/T-10029/status  {"status": "OPEN"}
+>>> PATCH /inspections/T-61791/status  {"status": "OPEN"}
 <<< HTTP 409
 {
   "status": "FAILED",
-  "message": "Cannot move tree T-10029 from IN_PROGRESS to OPEN. Allowed next statuses: COMPLETED, CANCELLED. Nothing was changed.",
+  "message": "Cannot move tree T-61791 from IN_PROGRESS to OPEN. Allowed next statuses: COMPLETED, CANCELLED. Nothing was changed.",
   "data": {
     "error": "rule_violation"
   }
 }
 
->>> POST /inspections  {"tree_id": "T-10029"}
+>>> POST /inspections  {"tree_id": "T-61791"}
 <<< HTTP 422
 {
   "status": "FAILED",

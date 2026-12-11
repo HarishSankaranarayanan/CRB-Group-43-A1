@@ -46,6 +46,15 @@ HELP_TEXT = (
     "half-finished request."
 )
 
+SCORE_TEXT = (
+    "Each active inspection gets a priority score, and the highest score is fixed first:\n"
+    "- Severity: CRITICAL 40, HIGH 30, MEDIUM 20, LOW 10\n"
+    "- Public exposure: HIGH 10 (road, footpath, school, playground), MEDIUM 5 (park path, "
+    "garden), LOW 0\n"
+    "- Waiting time: 1 point for every 2 days open, at most 10\n"
+    "Ties go to the older inspection. Ask \"tell me about T-001\" to see one tree's score."
+)
+
 _ACTION_WORDS = {
     "log_inspection": "log the inspection",
     "reassign": "reassign it",
@@ -117,6 +126,14 @@ def handle_message(session_id: str, text: str) -> dict:
             "Okay, I dropped that request. Nothing was changed.", "reset")
     if intent == "help":
         return _reply_without_tool(session_id, state, HELP_TEXT, "help")
+    if intent == "explain_score":
+        return _reply_without_tool(session_id, state, SCORE_TEXT, "help")
+    if intent == "smalltalk":
+        if re.search(r"\bbye\b|\bsee\s+you\b", text, re.IGNORECASE):
+            reply = "Goodbye. Come back any time to check the queue."
+        else:
+            reply = "You're welcome. Ask me about any tree, or type 'help' for examples."
+        return _reply_without_tool(session_id, state, reply, "help")
 
     if intent == "answer_slot":
         intent = state.get("intent") or "fallback"

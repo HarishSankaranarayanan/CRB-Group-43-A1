@@ -1,14 +1,9 @@
-pytest run: 2026-12-10 22:26, Python 3.13.18, Linux (cloud workspace, not Prayogshala)
+pytest run: 2026-12-11 09:33, Python 3.13.18, Linux (cloud workspace, not Prayogshala)
 Command: python -m pytest -q
 
-........................................................................ [ 29%]
-........................................................................ [ 58%]
+........................................................................ [ 22%]
+........................................................................ [ 44%]
+........................................................................ [ 66%]
 ........................................................................ [ 88%]
-.............................                                            [100%]
-=============================== warnings summary ===============================
-../../../usr/local/lib/python3.13/site-packages/starlette/testclient.py:37
-  /usr/local/lib/python3.13/site-packages/starlette/testclient.py:37: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
-    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
-
--- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-245 passed, 1 warning in 0.75s
+....................................                                     [100%]
+324 passed in 0.82s

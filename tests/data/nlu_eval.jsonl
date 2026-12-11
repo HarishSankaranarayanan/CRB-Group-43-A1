@@ -1,0 +1,72 @@
+{"text": "how many trees are there?", "intent": "overview"}
+{"text": "give me a summary", "intent": "overview"}
+{"text": "which trees are critical", "intent": "overview"}
+{"text": "list all inspections", "intent": "overview"}
+{"text": "how many inspections are open", "intent": "overview"}
+{"text": "show me the stats", "intent": "overview"}
+{"text": "tell me about T-001", "intent": "tree_info", "slots": {"tree_id": "T-001"}}
+{"text": "details of T-7", "intent": "tree_info", "slots": {"tree_id": "T-007"}}
+{"text": "what is the status of T-002", "intent": "tree_info", "slots": {"tree_id": "T-002"}}
+{"text": "who is working on T-005?", "intent": "tree_info", "slots": {"tree_id": "T-005"}}
+{"text": "what is the score of tree 9", "intent": "tree_info", "slots": {"tree_id": "T-009"}}
+{"text": "info on t12", "intent": "tree_info", "slots": {"tree_id": "T-012"}}
+{"text": "Show the priority queue", "intent": "show_queue"}
+{"text": "what should we fix first?", "intent": "show_queue"}
+{"text": "which tree is most urgent", "intent": "show_queue"}
+{"text": "top 5 priorities", "intent": "show_queue", "slots": {"limit": 5}}
+{"text": "show me the top 10 in the queue", "intent": "show_queue", "slots": {"limit": 10}}
+{"text": "what are today's priorities", "intent": "show_queue"}
+{"text": "which is the most dangerous tree", "intent": "show_queue"}
+{"text": "show the ranking", "intent": "show_queue"}
+{"text": "Log CRITICAL inspection for T-014 in Sector 7 near the school, finding: cracked branch over the footpath", "intent": "log_inspection", "slots": {"tree_id": "T-014", "severity": "CRITICAL", "exposure": "HIGH", "location": "Sector 7 near the school", "finding": "cracked branch over the footpath"}}
+{"text": "Log inspection T-033 location: Main Street, finding: root rot, severity: critical", "intent": "log_inspection", "slots": {"tree_id": "T-033", "severity": "CRITICAL", "location": "Main Street", "finding": "root rot"}}
+{"text": "I found a leaning trunk on T-030 at MG Road, high severity", "intent": "log_inspection", "slots": {"tree_id": "T-030", "severity": "HIGH", "exposure": "HIGH", "location": "MG Road", "finding": "leaning trunk"}}
+{"text": "report a dead branch on tree 31 in Gandhi Park, severity medium", "intent": "log_inspection", "slots": {"tree_id": "T-031", "severity": "MEDIUM", "location": "Gandhi Park", "finding": "dead branch"}}
+{"text": "spotted root rot on T-034 near the playground, critical", "intent": "log_inspection", "slots": {"tree_id": "T-034", "severity": "CRITICAL", "exposure": "HIGH", "location": "the playground", "finding": "root rot"}}
+{"text": "new inspection for T-040", "intent": "log_inspection", "slots": {"tree_id": "T-040"}}
+{"text": "we inspected T-041 today, low severity, hollow trunk", "intent": "log_inspection", "slots": {"tree_id": "T-041", "severity": "LOW", "finding": "hollow trunk"}}
+{"text": "noticed fungal growth on T-042 in the garden, medium", "intent": "log_inspection", "slots": {"tree_id": "T-042", "severity": "MEDIUM", "exposure": "MEDIUM", "finding": "fungal growth"}}
+{"text": "record a new inspection for T-043", "intent": "log_inspection", "slots": {"tree_id": "T-043"}}
+{"text": "log a split trunk on T-044 by the roadside, high", "intent": "log_inspection", "slots": {"tree_id": "T-044", "severity": "HIGH", "exposure": "HIGH", "finding": "split trunk"}}
+{"text": "Reassign T-014 to Priya because Arun moved to storm duty", "intent": "reassign", "slots": {"tree_id": "T-014", "new_owner": "Priya", "reason": "Arun moved to storm duty"}}
+{"text": "Assign T-003 to Ravi because Arun is on leave", "intent": "reassign", "slots": {"tree_id": "T-003", "new_owner": "Ravi", "reason": "Arun is on leave"}}
+{"text": "transfer T-004 to Ravi since Arun is on leave", "intent": "reassign", "slots": {"tree_id": "T-004", "new_owner": "Ravi", "reason": "Arun is on leave"}}
+{"text": "give T-005 to Arun, reason: storm duty", "intent": "reassign", "slots": {"tree_id": "T-005", "new_owner": "Arun", "reason": "storm duty"}}
+{"text": "hand over T-006 to Meena due to the crew change", "intent": "reassign", "slots": {"tree_id": "T-006", "new_owner": "Meena", "reason": "the crew change"}}
+{"text": "Reassign T-009 to Priya because Ravi finished his shift", "intent": "reassign", "slots": {"tree_id": "T-009", "new_owner": "Priya", "reason": "Ravi finished his shift"}}
+{"text": "reassign it to Kumar", "intent": "reassign", "slots": {"new_owner": "Kumar"}}
+{"text": "Mark T-014 in progress", "intent": "update_status", "slots": {"tree_id": "T-014", "status": "IN_PROGRESS"}}
+{"text": "mark it completed", "intent": "update_status", "slots": {"status": "COMPLETED"}}
+{"text": "cancel T-005", "intent": "update_status", "slots": {"tree_id": "T-005", "status": "CANCELLED"}}
+{"text": "T-003 is done", "intent": "update_status", "slots": {"tree_id": "T-003", "status": "COMPLETED"}}
+{"text": "close T-004", "intent": "update_status", "slots": {"tree_id": "T-004", "status": "COMPLETED"}}
+{"text": "start work on T-003", "intent": "update_status", "slots": {"tree_id": "T-003", "status": "IN_PROGRESS"}}
+{"text": "set status of T-002 to in-progress", "intent": "update_status", "slots": {"tree_id": "T-002", "status": "IN_PROGRESS"}}
+{"text": "T-008 has been fixed", "intent": "update_status", "slots": {"tree_id": "T-008", "status": "COMPLETED"}}
+{"text": "work has started on T-010", "intent": "update_status", "slots": {"tree_id": "T-010", "status": "IN_PROGRESS"}}
+{"text": "the job on T-011 is finished", "intent": "update_status", "slots": {"tree_id": "T-011", "status": "COMPLETED"}}
+{"text": "Show history for T-014", "intent": "show_history", "slots": {"tree_id": "T-014"}}
+{"text": "who handled T-002?", "intent": "show_history", "slots": {"tree_id": "T-002"}}
+{"text": "why was T-002 reassigned?", "intent": "show_history", "slots": {"tree_id": "T-002"}}
+{"text": "who had T-002 before?", "intent": "show_history", "slots": {"tree_id": "T-002"}}
+{"text": "show the reassignments of T-006", "intent": "show_history", "slots": {"tree_id": "T-006"}}
+{"text": "Create a work order for that", "intent": "create_work_order"}
+{"text": "raise a work order for T-001", "intent": "create_work_order", "slots": {"tree_id": "T-001"}}
+{"text": "I need a work order for tree 5", "intent": "create_work_order", "slots": {"tree_id": "T-005"}}
+{"text": "help", "intent": "help"}
+{"text": "hi", "intent": "help"}
+{"text": "what can you do?", "intent": "help"}
+{"text": "how do I use this", "intent": "help"}
+{"text": "how is the score calculated?", "intent": "explain_score"}
+{"text": "how do you prioritise trees", "intent": "explain_score"}
+{"text": "explain the scoring", "intent": "explain_score"}
+{"text": "thanks", "intent": "smalltalk"}
+{"text": "thank you so much!", "intent": "smalltalk"}
+{"text": "bye", "intent": "smalltalk"}
+{"text": "never mind", "intent": "reset"}
+{"text": "forget it", "intent": "reset"}
+{"text": "start over", "intent": "reset"}
+{"text": "stop", "intent": "reset"}
+{"text": "what's the weather today", "intent": "fallback"}
+{"text": "order a pizza", "intent": "fallback"}
+{"text": "asdfgh", "intent": "fallback"}
