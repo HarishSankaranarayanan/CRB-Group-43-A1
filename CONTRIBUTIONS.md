@@ -11,6 +11,15 @@ the recording (27:00 in all).
 | **Shanmugasundaram M.** 2025aa05346 | M2: priority and reassignment services | `app/services/priority.py` (`score_inspection`, `get_queue`, rank and `days_open`); `app/services/reassignment.py` (`ALLOWED_MOVES`, `reassign`, `change_status`); `app/chat/responses.py` duplicate check; tests `test_priority.py`, `test_reassignment.py` | PR #3 (`089e514`, `5f995fc`); PR #8 (`3040e72`, `08be1ee`) (see note 1) | 07:30–11:30, 26:00–27:00 | Queue replies printed every line twice because the tool message and the reply formatter both listed items; the formatter now adds a listing or prefix only when the message lacks it. |
 | **Vinothini A.** 2025ab05176 | M3: conversation manager | `app/chat/nlu.py` (`detect_intent`, `extract_slots`, exposure from place words); `app/chat/dialogue.py` (`handle_message`, clarifying questions, reset, help); `app/chat/responses.py` (`format_tool_result`); tests `test_nlu.py`, `test_dialogue.py`, `test_dialogue_recovery.py`, `test_chat_end_to_end.py` | PR #4 (`c68962b`, `8c51a44`, `aa81da6`, `7d1e98e`, `4d70b99`); PR #9 (`7a668dd`, `1bce334`); original draft (`343a5d5`, `956f20b`, `ecc28a3`) | 01:20–02:30, 11:30–13:30, 22:10–24:45 | A bare answer to a clarifying question ("Lake View Road") did not fill the slot, so the bot repeated the question; the dialogue now fills the slot it just asked about. |
 
+## Video evidence (course template)
+
+| Member | Registration No. | Technical contribution | Video timestamp | Demonstrated component | Repository evidence |
+|---|---|---|---|---|---|
+| S Harish Sankaranarayanan | 2025aa05227 | M4: contracts, tool layer, REST API, UI | 00:00–01:20, 02:30–03:30, 13:30–22:10 | Architecture; live chat demo; challenge and fix; tool layer and `run_tool` | `app/contracts.py`, `app/tools/registry.py`, `app/api/routes.py`, `ui/`; PR #1, #5, #6, #11–#14 |
+| Naveen Kaviraj A. | 2025aa05031 | M1: data layer | 03:30–07:30, 24:45–26:00 | Schema and repository; `seed.py --reset` run; `pytest` run | `app/db/schema.py`, `app/db/repository.py`, `scripts/seed.py`; PR #2, #10 |
+| Shanmugasundaram M. | 2025aa05346 | M2: priority and reassignment services | 07:30–11:30, 26:00–27:00 | Score formula, queue order, status rules; challenge and fix; limits | `app/services/priority.py`, `app/services/reassignment.py`; PR #3, #8 |
+| Vinothini A. | 2025ab05176 | M3: conversation manager | 01:20–02:30, 11:30–13:30, 22:10–24:45 | NLU and dialogue state; REST API 404 in Swagger; UI tour | `app/chat/nlu.py`, `app/chat/dialogue.py`, `app/chat/responses.py`; PR #4, #9 |
+
 ## Authorship notes
 
 The table shows the module each member owns and explains in the video. Where a
@@ -46,9 +55,9 @@ We declare that the contributions above are accurate, the evidence is
 authentic, AI assistance is disclosed above, and every member can
 explain and reproduce the module they own.
 
-| Member | Institutional email | Signature and date |
-|---|---|---|
-| S Harish Sankaranarayanan | 2025aa05227@wilp.bits-pilani.ac.in | S Harish Sankaranarayanan, 11 Dec 2026 |
-| Naveen Kaviraj A. | 2025aa05031@wilp.bits-pilani.ac.in | Naveen Kaviraj A., 11 Dec 2026 |
-| Shanmugasundaram M. | 2025aa05346@wilp.bits-pilani.ac.in | Shanmugasundaram M., 11 Dec 2026 |
-| Vinothini A. | 2025ab05176@wilp.bits-pilani.ac.in | Vinothini A., 11 Dec 2026 |
+| Member | Registration No. | Owned source files / tasks | Commit IDs / evidence | Signature / date |
+|---|---|---|---|---|
+| S Harish Sankaranarayanan (coordinator) | 2025aa05227 | `app/contracts.py`, `app/config.py`, `app/tools/registry.py`, `app/api/`, `app/main.py`, `ui/`, integration | PR #1 `18cc0a7`, #5 `5cb1635`, #6 `097a221`, #11 `f42a310`, #12 `d7717b1`, #13 `f78a146`, #14 `b2eb2c2` | S Harish Sankaranarayanan, 11 Dec 2026 |
+| Naveen Kaviraj A. | 2025aa05031 | `app/db/schema.py`, `app/db/repository.py`, `scripts/seed.py`, test evidence | PR #2 `f17976c`, #10 `f39e90d` | Naveen Kaviraj A., 11 Dec 2026 |
+| Shanmugasundaram M. | 2025aa05346 | `app/services/priority.py`, `app/services/reassignment.py` | PR #3 `ace3f9d`, #8 `7040c1c` (see note 1) | Shanmugasundaram M., 11 Dec 2026 |
+| Vinothini A. | 2025ab05176 | `app/chat/nlu.py`, `app/chat/dialogue.py`, `app/chat/responses.py` | PR #4 `3c4d056`, #9 `1a0f1e0`; draft `ecc28a3` | Vinothini A., 11 Dec 2026 |

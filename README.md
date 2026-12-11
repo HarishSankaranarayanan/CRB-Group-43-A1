@@ -10,7 +10,7 @@ and requests work orders. Every action reports an honest status:
 
 | Member | ID | Module |
 |---|---|---|
-| S Harish Sankaranarayanan | 2025aa05227 | Contracts, tool layer, REST API, Streamlit UI |
+| S Harish Sankaranarayanan (coordinator) | 2025aa05227 | Contracts, tool layer, REST API, Streamlit UI |
 | Naveen Kaviraj A. | 2025aa05031 | Data layer: schema, repository, seed data |
 | Shanmugasundaram M. | 2025aa05346 | Services: priority scoring, queue, reassignment rules |
 | Vinothini A. | 2025ab05176 | Conversation manager: NLU, dialogue state, replies |
@@ -119,6 +119,32 @@ streamlit run ui/streamlit_app.py    # open it through the JupyterLab proxy: <la
 ```
 
 Screenshots of this run are in `evidence/screenshots/prayogshala-*.png`.
+
+## Expected input and output
+
+Type requests in plain English, in the Streamlit chat or with `POST /chat`:
+
+| Input | Output |
+|---|---|
+| `How many trees are there?` | `[SUCCESS]` counts by severity and status, and which tree to fix first |
+| `Log CRITICAL inspection for T-014 in Sector 7 near the school, finding: cracked branch` | `[SUCCESS]` saved with score 50 and its rank in the queue |
+| `Reassign T-014 to Priya because Arun moved to storm duty` | `[SUCCESS]` new owner and the reason, kept in the history |
+| `Mark T-014 completed` (while it is still OPEN) | `[FAILED]` with the allowed next statuses; nothing changed |
+| `Create a work order for T-001` | `[PENDING_APPROVAL]` (critical) or `[SIMULATED]`; never SUCCESS |
+
+More in `evidence/chat-transcripts.txt`.
+
+## Limitations
+
+Rule-based NLU (phrasing outside the patterns gets a help message; one request
+per message), exposure inferred from a short list of place words, simulated
+work orders with no approval step yet, no login or roles, one SQLite file,
+English only. Details and the Phase II plan are in the report, sections 9 and 10.
+
+## Team ownership
+
+Each member owns one module (table at the top). Files, functions, commits,
+video timestamps and the challenge each member solved are in `CONTRIBUTIONS.md`.
 
 ## Repository layout
 
